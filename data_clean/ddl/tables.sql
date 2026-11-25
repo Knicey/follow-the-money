@@ -1,4 +1,4 @@
-DROP TABLE IF EXISTS payment_by_drug;
+DROP TABLE IF EXISTS paymentbydrug;
 DROP TABLE IF EXISTS payment;
 DROP TABLE IF EXISTS prescription;
 DROP TABLE IF EXISTS doctor;
@@ -8,7 +8,9 @@ DROP TABLE IF EXISTS company;
 -- Company dimension table
 CREATE TABLE company (
     company_id VARCHAR(20) PRIMARY KEY,
-    company_name VARCHAR(255) NOT NULL
+    company_name VARCHAR(255) NOT NULL,
+    state VARCHAR(20),
+    country VARCHAR(50)
 );
 
 
@@ -65,10 +67,16 @@ CREATE TABLE payment (
 
 
 -- Payment by drug fact table
-CREATE TABLE payment_by_drug (
+CREATE TABLE paymentbydrug (
     record_id BIGINT NOT NULL,
-    drug_id INT NOT NULL,
-    PRIMARY KEY (record_id, drug_id),
-    CONSTRAINT fk_payment_record_id FOREIGN KEY (record_id) REFERENCES payment(record_id),
-    CONSTRAINT fk_payment_drug_id FOREIGN KEY (drug_id) REFERENCES drug(drug_id)
+    drug_id INT NOT NULL
 );
+
+ALTER TABLE paymentbydrug
+    ADD PRIMARY KEY (record_id, drug_id);
+
+ALTER TABLE paymentbydrug
+    ADD CONSTRAINT fk_payment_record_id FOREIGN KEY (record_id) REFERENCES payment(record_id);  
+
+ALTER TABLE paymentbydrug
+    ADD CONSTRAINT fk_payment_drug_id FOREIGN KEY (drug_id) REFERENCES drug(drug_id);
