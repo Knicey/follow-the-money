@@ -26,3 +26,23 @@ The API uses FastAPI and connects to PostgreSQL using psycopg. FastAPI provides 
    ```
 
 Open http://127.0.0.1:8000/docs to try the endpoints in Swagger UI.
+
+## Frontend
+
+The client is a React app built with Vite and MUI.
+
+1. Start the backend first (see above). The client reads the API address from `client/src/config.json`, which points to `localhost:8000` by default.
+2. In a second terminal, install the dependencies from the `client` folder (only needed the first time, or after `package.json` changes):
+
+   ```powershell
+   cd client
+   npm install
+   ```
+
+3. Start the development server:
+
+   ```powershell
+   npm start
+   ```
+
+The app opens at http://localhost:3000 and reloads when you save a file. Keep both terminals running while you work.
