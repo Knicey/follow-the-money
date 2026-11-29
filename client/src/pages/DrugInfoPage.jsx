@@ -26,10 +26,10 @@ export default function DrugInfoPage() {
   const [errorPre, setErrorPre] = useState(null);
   const [pageSizePre, setPageSizePre] = useState(10);
  
-  // const [paidDrugs, setPaidDrugs] = useState([]);
-  // const [loadingPaidDrugs, setLoadingPaidDrugs] = useState(true);
-  // const [errorPaidDrugs, setErrorPaidDrugs] = useState(null);
-  // const [pageSizePaidDrugs, setPageSizePaidDrugs] = useState(10);
+  const [paidPrescribers, setPaidPrescribers] = useState([]);
+  const [loadingPaidPre, setLoadingPaidPre] = useState(true);
+  const [errorPaidPre, setErrorPaidPre] = useState(null);
+  const [pageSizePaidPre, setPageSizePaidPre] = useState(10);
 
   // drugs for the payment row the user clicked
   const [selectedPayment, setSelectedPayment] = useState(null);
@@ -52,11 +52,11 @@ export default function DrugInfoPage() {
       .catch(() => setErrorPre('Could not load drug prescribers. Check that the backend is running.'))
       .finally(() => setLoadingPre(false));
  
-    // fetch(`${API}/doctors/${npi}/paid-prescribed-drugs`)
-    //   .then(res => res.json())
-    //   .then(resJson => setPaidDrugs(resJson))
-    //   .catch(() => setErrorPaidDrugs('Could not load drugs that were both paid for and prescribed. Check that the backend is running.'))
-    //   .finally(() => setLoadingPaidDrugs(false));
+    fetch(`${API}/drugs/${drug_id}/paid-prescribers`)
+      .then(res => res.json())
+      .then(resJson => setPaidPrescribers(resJson))
+      .catch(() => setErrorPaidPre('Could not load doctors who were both paid for and prescribed this drug. Check that the backend is running.'))
+      .finally(() => setLoadingPaidPre(false));
   }, [drug_id]);
  
   const paymentColumns = [
@@ -148,6 +148,61 @@ export default function DrugInfoPage() {
     },
   ];
 
+  const paidPrescriberColumns = [
+    {
+      field: 'name',
+      headerName: 'Doctor',
+      minWidth: 180,
+      flex: 1,
+      valueGetter: (params) => `${params.row.last_name}, ${params.row.first_name}`,
+      renderCell: (params) => (
+        <Link component={NavLink} to={`/doctor/${params.row.npi}`} underline='hover'>
+          {params.value}
+        </Link>
+      ),
+    },
+    {
+      field: 'specialty',
+      headerName: 'Specialty',
+      minWidth: 180,
+      flex: 1.2,
+      valueFormatter: ({ value }) => value.replace(/\|/g, " | "),
+    },
+    { field: 'city', headerName: 'City', minWidth: 150 },
+    { field: 'state', headerName: 'State', minWidth: 80 },
+    {
+      field: 'total_related_payments',
+      headerName: 'Amount',
+      type: 'number',
+      minWidth: 100,
+      flex: 0.7,
+      valueFormatter: ({ value }) => formatCurrency(value),
+    },
+    {
+      field: 'n_related_payments',
+      headerName: 'Payments',
+      type: 'number',
+      minWidth: 70,
+      valueFormatter: ({ value }) => formatNumber(value),
+    },
+    {
+      field: 'total_beneficiaries',
+      headerName: 'Patients',
+      type: 'number',
+      minWidth: 100,
+      valueFormatter: ({ value }) => formatNumber(value),
+    },
+    {
+      field: 'total_drug_cost',
+      headerName: 'Drug cost',
+      type: 'number',
+      minWidth: 150,
+      flex: 1,
+      valueFormatter: ({ value }) => formatCurrency(value),
+    },
+  ];
+
+
   return (
     <Container>
       {selectedPayment && <PaymentDrugCard
@@ -190,22 +245,22 @@ export default function DrugInfoPage() {
         </Stack>
       )}
 
-      {/* <Typography variant='h5' sx={{ mt: 4 }}>Paid for and prescribed</Typography>
+      <Typography variant='h5' sx={{ mt: 4 }}>Paid for and prescribed</Typography>
       <Typography variant='body2' color='text.secondary' sx={{ mb: 1 }}>
-        Drugs linked to this doctor's industry payments that they also prescribed.
+        Doctors who received payments linked to this drug and also prescribed it.
       </Typography>
-      {errorPaidDrugs && <Alert severity='error' sx={{ mb: 1 }}>{errorPaidDrugs}</Alert>}
+      {errorPaidPre && <Alert severity='error' sx={{ mb: 1 }}>{errorPaidPre}</Alert>}
       <DataGrid
-        rows={paidDrugs}
-        columns={paidDrugColumns}
-        getRowId={(row) => row.drug_id}
-        loading={loadingPaidDrugs}
-        pageSize={pageSizePaidDrugs}
-        onPageSizeChange={setPageSizePaidDrugs}
+        rows={paidPrescribers}
+        columns={paidPrescriberColumns}
+        getRowId={(row) => row.npi}
+        loading={loadingPaidPre}
+        pageSize={pageSizePaidPre}
+        onPageSizeChange={setPageSizePaidPre}
         rowsPerPageOptions={[10, 25, 50]}
         autoHeight
-        variant='doctor'
-      /> */}
+        variant='drug'
+      />
 
       <Typography variant='h5' sx={{ mt: 4 }}>Payments received</Typography>
       <Typography variant='body2' color='text.secondary' sx={{ mb: 1 }}>

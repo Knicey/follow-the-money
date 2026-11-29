@@ -75,6 +75,32 @@ WHERE rx.drug_id = %s
 ORDER BY rx.total_claims DESC NULLS LAST, dr.last_name;
 """
 
+DRUG_PAID_PRESCRIBERS_QUERY = """
+WITH paid AS (
+    SELECT p.npi,
+           SUM(p.number_of_payments) AS n_related_payments,
+           SUM(p.amount) AS total_related_payments
+    FROM payment p
+    JOIN paymentbydrug pd ON pd.record_id = p.record_id
+    WHERE pd.drug_id = %s
+    GROUP BY p.npi
+), rx AS (
+    SELECT npi,
+           SUM(total_drug_cost) AS total_drug_cost,
+           SUM(total_beneficiaries) AS total_beneficiaries
+    FROM prescription
+    WHERE drug_id = %s
+    GROUP BY npi
+)
+SELECT d.npi, d.first_name, d.last_name, d.specialty, d.city, d.state,
+       paid.n_related_payments, paid.total_related_payments,
+       rx.total_drug_cost, rx.total_beneficiaries
+FROM paid
+JOIN rx ON rx.npi = paid.npi
+JOIN doctor d ON d.npi  = paid.npi
+ORDER BY paid.total_related_payments DESC NULLS LAST, d.last_name;
+"""
+
 
 def fetch_payment_by_drug(connection: Connection[Any], record_id: int) -> list[dict[str, Any]]:
     with connection.cursor() as cursor:
@@ -116,4 +142,12 @@ def fetch_drug_prescribers(
 ) -> list[dict[str, Any]]:
     with connection.cursor() as cursor:
         cursor.execute(DRUG_PRESCRIBERS_QUERY, (drug_id,))
+        return cursor.fetchall()
+
+def fetch_drug_paid_prescribers(
+    connection: Connection[dict[str, Any]],
+    drug_id: int,
+) -> list[dict[str, Any]]:
+    with connection.cursor() as cursor:
+        cursor.execute(DRUG_PAID_PRESCRIBERS_QUERY, (drug_id, drug_id))
         return cursor.fetchall()

@@ -70,6 +70,20 @@ class DrugPrescriberResponse(BaseModel):
     total_beneficiaries: int | None = Field(description="Number of beneficiaries, if reported.")
 
 
+class DrugPaidPrescriberResponse(BaseModel):
+    """Response model for a doctor who both received payments related to a drug and prescribed it."""
+    npi: int = Field(description="The doctor's National Provider Identifier (NPI).")
+    first_name: str = Field(description="The doctor's first name.")
+    last_name: str = Field(description="The doctor's last name.")
+    specialty: str | None = Field(description="The doctor's medical specialty, if available.")
+    city: str | None = Field(description="The doctor's city, if available.")
+    state: str | None = Field(description="The two-letter state code for the doctor's location, if available.")
+    n_related_payments: int | None = Field(description="Total number of payments in the doctor's payment records associated with this drug, if reported.")
+    total_related_payments: float | None = Field(description="Sum of amounts from the doctor's payment records associated with this drug.")
+    total_drug_cost: float | None = Field(description="Total reported cost of the doctor's prescriptions for this drug.")
+    total_beneficiaries: int | None = Field(description="Number of beneficiaries the doctor prescribed this drug to, if reported.")
+
+
 class CompanySummaryResponse(BaseModel):
     """Response model for company summary."""
     company_id: str = Field(description="Unique identifier of the company.")
