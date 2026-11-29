@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Container, Typography, Alert, Link, useTheme } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import { NavLink } from 'react-router-dom';
-import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip, ZAxis } from 'recharts';
+import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip, } from 'recharts';
 
 import config from '../config.json';
 
