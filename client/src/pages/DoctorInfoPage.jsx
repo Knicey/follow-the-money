@@ -197,7 +197,7 @@ export default function DoctorInfoPage() {
 
       {doctor && (
         <Typography color='text.secondary'>
-          {doctor.specialty.replace(/\|/g, " | ")}<br/>
+          {doctor.specialty?.replace(/\|/g, ' | ') ?? <i>No specialty</i>}<br/>
           {`${doctor.city}, ${doctor.state}`}<br/>
           {`NPI: ${doctor.npi}`}
         </Typography>
