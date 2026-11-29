@@ -6,15 +6,162 @@ from fastapi import APIRouter, Depends, HTTPException, Path
 from psycopg import Connection
 
 from backend.database import get_connection
-from backend.queries.pay_presc_queries import fetch_payment_by_drug, fetch_prescription_by_doctor
+from backend.queries.pay_presc_queries import (
+    fetch_payment_by_drug,
+    fetch_prescription_by_doctor,
+    fetch_drugs,
+    fetch_drug,
+    fetch_drug_payments,
+    fetch_drug_prescribers,
+    fetch_drug_paid_prescribers,
+)
 
-from backend.schema.response import  PaymentByDrugResponse, PrescriptionByDoctorResponse
+from backend.schema.response import (
+    PaymentByDrugResponse,
+    PrescriptionByDoctorResponse,
+    DrugSummaryResponse,
+    DrugPaymentResponse,
+    DrugPrescriberResponse,
+    DrugPaidPrescriberResponse,
+)
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
 TAG = "Payments and Prescriptions"
 
+@router.get(
+    "/drugs",
+    tags=[TAG],
+    response_model=list[DrugSummaryResponse],
+    summary="List drugs",
+    description="Return each drug with its total related payments and prescription totals.",
+)
+def list_drugs(
+    connection: Annotated[
+        Connection[dict[str, Any]],
+        Depends(get_connection),
+    ],
+) -> list[DrugSummaryResponse]:
+    """Return all drugs with their payment and prescription totals."""
+    try:
+        return fetch_drugs(connection)
+    except psycopg.Error as exc:
+        logger.exception("Failed to query the PostgreSQL database.")
+        raise HTTPException(
+            status_code=503,
+            detail="Unable to query the PostgreSQL database.",
+        ) from exc
+
+@router.get(
+    "/drugs/{drug_id}",
+    tags=[TAG],
+    response_model=DrugSummaryResponse,
+    summary="One drug's summary information.",
+    description="Return summary information associated with the specified drug.",
+)
+def get_drug(
+    drug_id: Annotated[
+        int,
+        Path(ge=1, description="The database identifier of the drug."),
+    ],
+    connection: Annotated[
+        Connection[dict[str, Any]],
+        Depends(get_connection),
+    ],
+) -> DrugSummaryResponse:
+    """Return summary information associated with one drug."""
+    try:
+        return fetch_drug(connection, drug_id)
+    except psycopg.Error as exc:
+        logger.exception("Failed to query summary info for drug %s.", drug_id)
+        raise HTTPException(
+            status_code=503,
+            detail="Unable to query the PostgreSQL database.",
+        ) from exc
+ 
+ 
+@router.get(
+    "/drugs/{drug_id}/payments",
+    tags=[TAG],
+    response_model=list[DrugPaymentResponse],
+    summary="List a drug's related payments",
+    description="Return payment records linked to the drug, with the paying company and the receiving doctor, ordered by payment amount.",
+)
+def list_drug_payments(
+    drug_id: Annotated[
+        int,
+        Path(ge=1, description="The database identifier of the drug."),
+    ],
+    connection: Annotated[
+        Connection[dict[str, Any]],
+        Depends(get_connection),
+    ],
+) -> list[DrugPaymentResponse]:
+    """Return all payments related to a drug."""
+    try:
+        return fetch_drug_payments(connection, drug_id)
+    except psycopg.Error as exc:
+        logger.exception("Failed to query payments for drug %s.", drug_id)
+        raise HTTPException(
+            status_code=503,
+            detail="Unable to query the PostgreSQL database.",
+        ) from exc
+ 
+ 
+@router.get(
+    "/drugs/{drug_id}/prescribers",
+    tags=[TAG],
+    response_model=list[DrugPrescriberResponse],
+    summary="List a drug's prescribers",
+    description="Return doctors who prescribed the drug, with their prescription totals.",
+)
+def list_drug_prescribers(
+    drug_id: Annotated[
+        int,
+        Path(ge=1, description="The database identifier of the drug."),
+    ],
+    connection: Annotated[
+        Connection[dict[str, Any]],
+        Depends(get_connection),
+    ],
+) -> list[DrugPrescriberResponse]:
+    """Return all doctors who prescribed a drug."""
+    try:
+        return fetch_drug_prescribers(connection, drug_id)
+    except psycopg.Error as exc:
+        logger.exception("Failed to query prescribers for drug %s.", drug_id)
+        raise HTTPException(
+            status_code=503,
+            detail="Unable to query the PostgreSQL database.",
+        ) from exc
+
+@router.get(
+    "/drugs/{drug_id}/paid-prescribers",
+    tags=[TAG],
+    response_model=list[DrugPaidPrescriberResponse],
+    summary="List doctors paid for and prescribing a drug",
+    description="Return doctors who received payments linked to the drug and also prescribed it, with payment and prescription totals.",
+)
+def list_drug_paid_prescribers(
+    drug_id: Annotated[
+        int,
+        Path(ge=1, description="The database identifier of the drug."),
+    ],
+    connection: Annotated[
+        Connection[dict[str, Any]],
+        Depends(get_connection),
+    ],
+) -> list[DrugPaidPrescriberResponse]:
+    """Return doctors who were paid for and prescribed a drug."""
+    try:
+        return fetch_drug_paid_prescribers(connection, drug_id)
+    except psycopg.Error as exc:
+        logger.exception("Failed to query paid prescribers for drug %s.", drug_id)
+        raise HTTPException(
+            status_code=503,
+            detail="Unable to query the PostgreSQL database.",
+        ) from exc
 
 @router.get(
     "/payment-by-drug/{record_id}",
