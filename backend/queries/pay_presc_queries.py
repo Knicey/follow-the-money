@@ -21,7 +21,7 @@ WHERE rx.npi = %s
 ORDER BY rx.total_claims DESC NULLS LAST, d.brand_name;
 """
 
-DRUG_SUMMARY_QUERY = """
+DRUG_SUMMARY_INNER = """
 WITH rx AS (
     SELECT drug_id,
            SUM(total_drug_cost) AS total_drug_cost,
@@ -41,9 +41,38 @@ SELECT d.drug_id, d.brand_name, d.generic_name,
        COALESCE(rx.total_claims, 0) AS total_claims,
        COALESCE(rx.total_day_supply, 0) AS total_day_supply
 FROM drug d
-LEFT JOIN rx  ON rx.drug_id = d.drug_id
+LEFT JOIN rx ON rx.drug_id = d.drug_id
 LEFT JOIN pay ON pay.drug_id = d.drug_id
+"""
+
+DRUG_SUMMARY_QUERY = DRUG_SUMMARY_INNER + """
 ORDER BY d.brand_name, d.drug_id;
+"""
+
+DRUG_DETAIL_QUERY = DRUG_SUMMARY_INNER + """
+WHERE d.drug_id = %s;
+"""
+
+DRUG_PAYMENTS_QUERY = """
+SELECT p.record_id,
+       p.company_id, c.company_name,
+       p.npi, dr.first_name, dr.last_name,
+       p.amount, p.number_of_payments, p.nature_of_payments, p.form_of_payments
+FROM paymentbydrug pd
+JOIN payment p ON p.record_id = pd.record_id
+JOIN company c ON c.company_id = p.company_id
+JOIN doctor dr ON dr.npi = p.npi
+WHERE pd.drug_id = %s
+ORDER BY p.amount DESC NULLS LAST, p.record_id;
+"""
+
+DRUG_PRESCRIBERS_QUERY = """
+SELECT rx.npi, dr.first_name, dr.last_name, dr.specialty, dr.city, dr.state,
+       rx.total_claims, rx.total_day_supply, rx.total_drug_cost, rx.total_beneficiaries
+FROM prescription rx
+JOIN doctor dr ON dr.npi = rx.npi
+WHERE rx.drug_id = %s
+ORDER BY rx.total_claims DESC NULLS LAST, dr.last_name;
 """
 
 
@@ -63,4 +92,28 @@ def fetch_drugs(
 ) -> list[dict[str, Any]]:
     with connection.cursor() as cursor:
         cursor.execute(DRUG_SUMMARY_QUERY)
+        return cursor.fetchall()
+
+def fetch_drug(
+    connection: Connection[dict[str, Any]],
+    drug_id: int,
+) -> dict[str, Any] | None:
+    with connection.cursor() as cursor:
+        cursor.execute(DRUG_DETAIL_QUERY, (drug_id,))
+        return cursor.fetchone()
+
+def fetch_drug_payments(
+    connection: Connection[dict[str, Any]],
+    drug_id: int,
+) -> list[dict[str, Any]]:
+    with connection.cursor() as cursor:
+        cursor.execute(DRUG_PAYMENTS_QUERY, (drug_id,))
+        return cursor.fetchall()
+
+def fetch_drug_prescribers(
+    connection: Connection[dict[str, Any]],
+    drug_id: int,
+) -> list[dict[str, Any]]:
+    with connection.cursor() as cursor:
+        cursor.execute(DRUG_PRESCRIBERS_QUERY, (drug_id,))
         return cursor.fetchall()
