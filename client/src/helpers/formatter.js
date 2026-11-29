@@ -16,3 +16,7 @@ export function formatReleaseDate(date) {
   const dateObj = new Date(Date.parse(date));
   return dateObj.toLocaleString("en-US", { month: "long", day: "numeric", year: "numeric" });
 }
+
+export function formatSpecialty(specialty) {
+  return specialty?.replace(/\|/g, ' | ') ?? 'Unknown specialty';
+}

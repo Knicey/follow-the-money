@@ -12,6 +12,7 @@ import {
   MenuItem,
   Autocomplete,
   Button,
+  useTheme,
 } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import { NavLink } from 'react-router-dom';
@@ -29,6 +30,7 @@ import config from '../config.json';
 import {
   formatCurrency,
   formatNumber,
+  formatSpecialty,
 } from '../helpers/formatter';
 
 const STATE_NAMES = {
@@ -37,8 +39,7 @@ const STATE_NAMES = {
   WV: 'West Virginia',
 };
 
-const getSpecialty = (row) =>
-  row.specialty || 'Unknown specialty';
+const getSpecialty = (row) => formatSpecialty(row.specialty);
 
 const columns = [
   {
@@ -102,6 +103,8 @@ const columns = [
 ];
 
 export default function ExplorerPage() {
+  const muiTheme = useTheme();
+
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -348,10 +351,11 @@ export default function ExplorerPage() {
                   labelFormatter={(label, payload) =>
                     payload?.[0]?.payload?.name || label
                   }
+                  itemStyle={{ color: muiTheme.palette.success.dark }}
                 />
                 <Bar
                   dataKey='payments'
-                  fill='#207991'
+                  fill={muiTheme.palette.success.main}
                   radius={[0, 4, 4, 0]}
                 />
               </BarChart>
@@ -385,6 +389,7 @@ export default function ExplorerPage() {
             ],
           },
         }}
+        variant='doctor'
         sx={{ my: 2 }}
       />
 

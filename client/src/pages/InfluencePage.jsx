@@ -12,8 +12,12 @@ import {
   Select,
   TextField,
   Typography,
+  Link,
+  useTheme,
 } from '@mui/material';
+import { lighten } from '@mui/material/styles';
 import { DataGrid } from '@mui/x-data-grid';
+import { NavLink } from 'react-router-dom';
 import {
   Bar,
   BarChart,
@@ -30,29 +34,9 @@ import {
 } from 'recharts';
 
 import config from '../config.json';
-import { formatCurrency } from '../helpers/formatter';
+import { formatCurrency, formatSpecialty } from '../helpers/formatter';
 
 const ALL = 'all';
-const chartColors = { paid: '#1f7d99', unpaid: '#f99115' };
-const prescriptionColors = { low: '#bfdbfe', high: '#1e3a8a' };
-const prescriptionClaimsColorRange = { min: 1, max: 5000 };
-
-function getPrescriptionColor(value) {
-  const ratio = Math.max(
-    0,
-    Math.min(
-      1,
-      (value - prescriptionClaimsColorRange.min)
-        / (prescriptionClaimsColorRange.max - prescriptionClaimsColorRange.min),
-    ),
-  );
-  const low = [0xbf, 0xdb, 0xfe];
-  const high = [0x1e, 0x3a, 0x8a];
-  const channels = low.map((channel, index) => (
-    Math.round(channel + (high[index] - channel) * ratio)
-  ));
-  return `#${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
-}
 
 function formatMetric(value, metric) {
   if (value == null || !Number.isFinite(value)) return '—';
@@ -66,6 +50,8 @@ function getRowId(row) {
 }
 
 export default function InfluencePage() {
+  const muiTheme = useTheme();
+
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -75,6 +61,24 @@ export default function InfluencePage() {
   const [minimumClaims, setMinimumClaims] = useState('1');
   const [axisMaxFilterEnabled, setAxisMaxFilterEnabled] = useState(false);
   const [maximumAxisValue, setMaximumAxisValue] = useState('5000');
+
+  // const chartColors = { paid: muiTheme.palette.success.dark, unpaid: muiTheme.palette.primary.light };
+  // const chartColors = { paid: muiTheme.palette.success.light, unpaid: muiTheme.palette.primary.main };
+  const chartColors = { paid: muiTheme.palette.success.main, unpaid: muiTheme.palette.primary.dark };
+  const prescriptionColors = { high: muiTheme.palette.secondary.dark, low: lighten(muiTheme.palette.secondary.dark, 0.8) };
+  const prescriptionClaimsColorRange = { min: 1, max: 5000 };
+
+  function getPrescriptionColor(value) {
+    const ratio = Math.max(
+      0,
+      Math.min(
+        1,
+        (value - prescriptionClaimsColorRange.min)
+          / (prescriptionClaimsColorRange.max - prescriptionClaimsColorRange.min),
+      ),
+    );
+    return lighten(prescriptionColors.high, 0.8 * (1 - ratio));
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -203,9 +207,25 @@ export default function InfluencePage() {
     ) || 1;
 
   const columns = [
-    { field: 'specialty', headerName: 'Specialty', minWidth: 180, flex: 1 },
+    {
+      field: 'specialty',
+      headerName: 'Specialty',
+      minWidth: 180,
+      flex: 1,
+      valueFormatter: ({ value }) => formatSpecialty(value),
+    },
     { field: 'state', headerName: 'State', width: 100 },
-    { field: 'brand_name', headerName: 'Drug', minWidth: 190, flex: 1.2 },
+    {
+      field: 'brand_name',
+      headerName: 'Drug',
+      minWidth: 190,
+      flex: 1.2,
+      renderCell: (params) => (
+        <Link component={NavLink} to={`/drug/${params.row.drug_id}`} underline='hover'>
+          {params.value}
+        </Link>
+      ),
+    },
     { field: 'payment_status', headerName: 'Payment status', width: 150 },
     {
       field: 'prescribing_doctors',
@@ -280,7 +300,7 @@ export default function InfluencePage() {
                 }}
               >
                 <MenuItem value={ALL}>All specialties</MenuItem>
-                {specialties.map((value) => <MenuItem key={value} value={value}>{value}</MenuItem>)}
+                {specialties.map((value) => <MenuItem key={value} value={value}>{formatSpecialty(value)}</MenuItem>)}
               </Select>
             </FormControl>
           </Grid>
@@ -493,7 +513,9 @@ export default function InfluencePage() {
                 name='Drugs'
                 data={filteredDrugScatterData}
               >
-                {filteredDrugScatterData.map((drug) => (
+                {filteredDrugScatterData.sort(
+                  (a, b) => a.prescriptionClaims - b.prescriptionClaims
+                ).map((drug) => (
                   <Cell
                     key={drug.drugId}
                     fill={getPrescriptionColor(drug.prescriptionClaims)}

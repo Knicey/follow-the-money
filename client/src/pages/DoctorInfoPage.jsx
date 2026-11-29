@@ -6,7 +6,7 @@ import { NavLink, useParams } from 'react-router-dom';
 import config from '../config.json';
 
 import PaymentDrugCard from '../components/PaymentDrugCard';
-import { formatCurrency, formatNumber } from '../helpers/formatter';
+import { formatCurrency, formatNumber, formatSpecialty } from '../helpers/formatter';
 
 const API = `http://${config.server_host}:${config.server_port}`;
 
@@ -197,7 +197,7 @@ export default function DoctorInfoPage() {
 
       {doctor && (
         <Typography color='text.secondary'>
-          {doctor.specialty?.replace(/\|/g, ' | ') ?? <i>No specialty</i>}<br/>
+          {formatSpecialty(doctor.specialty)}<br/>
           {`${doctor?.city ?? '—'}, ${doctor.state}`}<br/>
           {`NPI: ${doctor.npi}`}
         </Typography>

@@ -152,10 +152,7 @@ export default function CompanyInfoPage(props) {
         </Stack>
       )}
 
-      <Typography variant='h5' sx={{ mt: 4 }}>Payments Made To Doctors</Typography>
-      <Typography variant='body2' color='text.secondary' sx={{ mb: 1 }}>
-        Click on doctor to see all all payments received by that doctor.
-      </Typography>
+      <Typography variant='h5' sx={{ mt: 4, mb: 1 }}>Payments Made To Doctors</Typography>
       {errorPay && <Alert severity='error' sx={{ mb: 1 }}>{errorPay}</Alert>}
       <DataGrid
         rows={payments}

@@ -6,7 +6,7 @@ import { NavLink, useParams } from 'react-router-dom';
 import config from '../config.json';
 
 import PaymentDrugCard from '../components/PaymentDrugCard';
-import { formatCurrency, formatNumber } from '../helpers/formatter';
+import { formatCurrency, formatNumber, formatSpecialty } from '../helpers/formatter';
 
 const API = `http://${config.server_host}:${config.server_port}`;
 
@@ -120,7 +120,7 @@ export default function DrugInfoPage() {
       headerName: 'Specialty',
       minWidth: 180,
       flex: 1.2,
-      valueFormatter: ({ value }) => value?.replace(/\|/g, ' | ') ?? '—',
+      valueFormatter: ({ value }) => formatSpecialty(value),
     },
     { field: 'city', headerName: 'City', minWidth: 150 },
     { field: 'state', headerName: 'State', minWidth: 80 },
@@ -166,7 +166,7 @@ export default function DrugInfoPage() {
       headerName: 'Specialty',
       minWidth: 180,
       flex: 1.2,
-      valueFormatter: ({ value }) => value?.replace(/\|/g, ' | ') ?? '—',
+      valueFormatter: ({ value }) => formatSpecialty(value),
     },
     { field: 'city', headerName: 'City', minWidth: 150 },
     { field: 'state', headerName: 'State', minWidth: 80 },
