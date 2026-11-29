@@ -32,6 +32,16 @@ class DoctorPaidPrescribedDrugResponse(BaseModel):
     total_drug_cost: float | None = Field(description="Total reported cost of the doctor's prescriptions for this drug.")
     total_beneficiaries: int | None = Field(description="Number of beneficiaries the doctor prescribed this drug to, if reported.")
 
+class DrugSummaryResponse(BaseModel):
+    """Response model for drug summary."""
+    drug_id: int = Field(description="Unique identifier of the drug.")
+    brand_name: str = Field(description="Brand name of the drug.")
+    generic_name: str | None = Field(description="Generic name of the drug.")
+    total_payments: float = Field(description="Sum of amounts from payment records associated with this drug.")
+    total_drug_cost: float = Field(description="Total reported cost of prescriptions for this drug.")
+    total_claims: int = Field(description="Total prescription claims for this drug.")
+    total_day_supply: float = Field(description="Total days of medication supplied.")
+
 class CompanySummaryResponse(BaseModel):
     """Response model for company summary."""
     company_id: str = Field(description="Unique identifier of the company.")

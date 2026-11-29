@@ -6,14 +6,45 @@ from fastapi import APIRouter, Depends, HTTPException, Path
 from psycopg import Connection
 
 from backend.database import get_connection
-from backend.queries.pay_presc_queries import fetch_payment_by_drug, fetch_prescription_by_doctor
+from backend.queries.pay_presc_queries import (
+    fetch_payment_by_drug,
+    fetch_prescription_by_doctor,
+    fetch_drugs,
+)
 
-from backend.schema.response import  PaymentByDrugResponse, PrescriptionByDoctorResponse
+from backend.schema.response import (
+    PaymentByDrugResponse,
+    PrescriptionByDoctorResponse,
+    DrugSummaryResponse,
+)
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
 TAG = "Payments and Prescriptions"
+
+@router.get(
+    "/drugs",
+    tags=[TAG],
+    response_model=list[DrugSummaryResponse],
+    summary="List drugs",
+    description="Return each drug with its total related payments and prescription totals.",
+)
+def list_drugs(
+    connection: Annotated[
+        Connection[dict[str, Any]],
+        Depends(get_connection),
+    ],
+) -> list[DrugSummaryResponse]:
+    """Return all drugs with their payment and prescription totals."""
+    try:
+        return fetch_drugs(connection)
+    except psycopg.Error as exc:
+        logger.exception("Failed to query the PostgreSQL database.")
+        raise HTTPException(
+            status_code=503,
+            detail="Unable to query the PostgreSQL database.",
+        ) from exc
 
 
 @router.get(

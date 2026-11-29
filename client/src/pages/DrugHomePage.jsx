@@ -5,7 +5,7 @@ import { NavLink } from 'react-router-dom';
 
 import config from '../config.json';
 
-import { formatCurrency } from '../helpers/formatter';
+import { formatCurrency, formatNumber } from '../helpers/formatter';
 
 export default function DrugHomePage() {
   const [drugs, setDrugs] = useState([]);
@@ -13,56 +13,56 @@ export default function DrugHomePage() {
   const [error, setError] = useState(null);
   const [pageSize, setPageSize] = useState(25);
 
-  // TODO: replace this useEffect and columns with actual
-  useEffect(() => setLoading(false))
-  const columns = []
+  useEffect(() => {
+    fetch(`http://${config.server_host}:${config.server_port}/drugs`)
+      .then(res => res.json())
+      .then(resJson => setDrugs(resJson))
+      .catch(() => setError('Could not load drugs. Check that the backend is running.'))
+      .finally(() => setLoading(false));
+  }, []);
 
-  // useEffect(() => {
-  //   fetch(`http://${config.server_host}:${config.server_port}/doctors`)
-  //     .then(res => res.json())
-  //     .then(resJson => setDoctors(resJson))
-  //     .catch(() => setError('Could not load doctors. Check that the backend is running.'))
-  //     .finally(() => setLoading(false));
-  // }, []);
-
-  // const columns = [
-  //   {
-  //     field: 'name',
-  //     headerName: 'Doctor',
-  //     minWidth: 180,
-  //     flex: 1,
-  //     valueGetter: (params) => `${params.row.last_name}, ${params.row.first_name}`,
-  //     renderCell: (params) => (
-  //       <Link component={NavLink} to={`/doctor/${params.row.npi}`} underline='hover'>
-  //         {params.value}
-  //       </Link>
-  //     ),
-  //   },
-  //   {
-  //     field: 'specialty',
-  //     headerName: 'Specialty',
-  //     minWidth: 180,
-  //     flex: 1.2,
-  //   },
-  //   { field: 'city', headerName: 'City', minWidth: 150 },
-  //   { field: 'state', headerName: 'State', minWidth: 80 },
-  //   {
-  //     field: 'total_payments',
-  //     headerName: 'Payments received',
-  //     type: 'number',
-  //     minWidth: 180,
-  //     flex: 1,
-  //     valueFormatter: ({ value }) => formatCurrency(value),
-  //   },
-  //   {
-  //     field: 'total_drug_cost',
-  //     headerName: 'Prescription drug cost',
-  //     type: 'number',
-  //     minWidth: 180,
-  //     flex: 1,
-  //     valueFormatter: ({ value }) => formatCurrency(value),
-  //   },
-  // ];
+  const columns = [
+    {
+      field: 'brand_name',
+      headerName: 'Drug',
+      minWidth: 180,
+      flex: 1,
+      renderCell: (params) => (
+        <Link component={NavLink} to={`/drug/${params.row.drug_id}`} underline='hover'>
+          {params.value}
+        </Link>
+      ),
+    },
+    {
+      field: 'generic_name',
+      headerName: 'Generic name',
+      minWidth: 180,
+      flex: 1.2,
+    },
+    {
+      field: 'total_payments',
+      headerName: 'Related payments',
+      type: 'number',
+      minWidth: 160,
+      flex: 1,
+      valueFormatter: ({ value }) => formatCurrency(value),
+    },
+    {
+      field: 'total_drug_cost',
+      headerName: 'Prescription drug cost',
+      type: 'number',
+      minWidth: 180,
+      flex: 1,
+      valueFormatter: ({ value }) => formatCurrency(value),
+    },
+    {
+      field: 'total_claims',
+      headerName: 'Claims',
+      type: 'number',
+      minWidth: 110,
+      valueFormatter: ({ value }) => formatNumber(value),
+    },
+  ];
 
   return (
     <Container>
@@ -70,7 +70,7 @@ export default function DrugHomePage() {
         Drugs
       </Typography>
       <Typography color='text.secondary' sx={{ my: 2 }}>
-        TODO: insert description
+        Industry payments linked to each drug and the cost of its Medicare prescriptions. Select a drug to see which doctors were paid and who prescribed it.
       </Typography>
 
       {error && <Alert severity='error' sx={{ my: 2 }} >{error}</Alert>}
@@ -81,7 +81,7 @@ export default function DrugHomePage() {
         pageSize={pageSize}
         onPageSizeChange={setPageSize}
         rowsPerPageOptions={[25, 50, 100]}
-        getRowId={(row) => row.npi}
+        getRowId={(row) => row.drug_id}
         loading={loading}
         autoHeight
         initialState={{ sorting: { sortModel: [{ field: 'total_payments', sort: 'desc' }] } }}
