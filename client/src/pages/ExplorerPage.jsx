@@ -392,18 +392,6 @@ export default function ExplorerPage() {
         variant='doctor'
         sx={{ my: 2 }}
       />
-
-      <Typography
-        variant='body2'
-        color='text.secondary'
-        sx={{ my: 3 }}
-      >
-        Data source: 2023 CMS Open Payments and Medicare
-        Part D data for Idaho, New Mexico, and West Virginia.
-        Missing specialties are classified as unknown.
-        Reported payments do not establish a causal relationship
-        with prescribing behavior.
-      </Typography>
     </Container>
   );
 }

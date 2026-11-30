@@ -3,6 +3,7 @@ import { CssBaseline, ThemeProvider } from '@mui/material';
 import { createTheme } from "@mui/material/styles";
 
 import NavBar from './components/NavBar';
+import Footer from './components/Footer';
 import HomePage from './pages/HomePage';
 import DoctorHomePage from './pages/DoctorHomePage';
 import DoctorInfoPage from './pages/DoctorInfoPage';
@@ -72,6 +73,7 @@ export const theme = createTheme({
         props: { variant: 'drug' },
         style: ({ theme }) => ({
           backgroundColor: theme.palette.secondary.main,
+          color: '#fff',
           '&:hover': { backgroundColor: theme.palette.secondary.dark },
         }),
       }]
@@ -98,7 +100,8 @@ export const theme = createTheme({
         props: { variant: 'company' },
         style: ({ theme }) => ({
           '& .MuiDataGrid-columnHeaders': {
-            backgroundColor: theme.palette.success.light,
+            backgroundColor: theme.palette.success.main,
+            color: '#fff',
           },
         }),
       }, {
@@ -162,6 +165,7 @@ export default function App() {
           <Route path="/explorer" element={<ExplorerPage />} />
           <Route path="/influence" element={<InfluencePage />} />
         </Routes>
+        <Footer />
       </BrowserRouter>
     </ThemeProvider>
   );
