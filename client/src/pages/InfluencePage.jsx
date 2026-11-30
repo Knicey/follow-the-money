@@ -221,7 +221,7 @@ export default function InfluencePage() {
       minWidth: 190,
       flex: 1.2,
       renderCell: (params) => (
-        <Link component={NavLink} to={`/drug/${params.row.drug_id}`} underline='hover'>
+        <Link component={NavLink} to={`/drugs/${params.row.drug_id}`} underline='hover'>
           {params.value}
         </Link>
       ),

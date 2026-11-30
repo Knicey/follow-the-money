@@ -64,7 +64,7 @@ export default function PaymentDrugCard({ payment, handleClose }) {
                   key={drug.drug_id}
                   label={drug.brand_name}
                   component={NavLink}
-                  to={`/drug/${drug.drug_id}`}
+                  to={`/drugs/${drug.drug_id}`}
                   clickable
                   variant='drug'
                   sx={{ mb: 1 }}

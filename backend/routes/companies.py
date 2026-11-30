@@ -96,7 +96,7 @@ def list_company_drug_payments(
         ) from exc
 
 @router.get(
-    "/company/{company_id}",
+    "/companies/{company_id}",
     tags=[TAG],
     response_model=CompanyResponse,
     summary="Get a company",

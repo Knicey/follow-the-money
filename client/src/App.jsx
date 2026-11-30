@@ -153,12 +153,12 @@ export default function App() {
         <NavBar />
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/doctor" element={<DoctorHomePage />} />
-          <Route path="/doctor/:npi" element={<DoctorInfoPage />} />
-          <Route path="/company" element={<CompanyHomePage />} />
+          <Route path="/doctors" element={<DoctorHomePage />} />
+          <Route path="/doctors/:npi" element={<DoctorInfoPage />} />
+          <Route path="/companies" element={<CompanyHomePage />} />
           <Route path="/companies/:company_id" element={<CompanyInfoPage />} />
-          <Route path="/drug" element={<DrugHomePage />} />
-          <Route path="/drug/:drug_id" element={<DrugInfoPage />} />
+          <Route path="/drugs" element={<DrugHomePage />} />
+          <Route path="/drugs/:drug_id" element={<DrugInfoPage />} />
           <Route path="/explorer" element={<ExplorerPage />} />
           <Route path="/influence" element={<InfluencePage />} />
         </Routes>

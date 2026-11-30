@@ -52,7 +52,7 @@ const columns = [
     renderCell: (params) => (
       <Link
         component={NavLink}
-        to={`/doctor/${params.row.npi}`}
+        to={`/doctors/${params.row.npi}`}
         underline='hover'
       >
         {params.value}

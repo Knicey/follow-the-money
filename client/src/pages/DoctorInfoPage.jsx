@@ -97,7 +97,7 @@ export default function DoctorInfoPage() {
       minWidth: 180,
       flex: 1,
       renderCell: (params) => (
-        <Link component={NavLink} to={`/drug/${params.row.drug_id}`} underline='hover'>
+        <Link component={NavLink} to={`/drugs/${params.row.drug_id}`} underline='hover'>
           {params.value}
         </Link>
       ),
@@ -134,7 +134,7 @@ export default function DoctorInfoPage() {
       minWidth: 180,
       flex: 1,
       renderCell: (params) => (
-        <Link component={NavLink} to={`/drug/${params.row.drug_id}`} underline='hover'>
+        <Link component={NavLink} to={`/drugs/${params.row.drug_id}`} underline='hover'>
           {params.value}
         </Link>
       ),
@@ -183,7 +183,7 @@ export default function DoctorInfoPage() {
         label='Doctor'
         size='small'
         component={NavLink}
-        to='/doctor'
+        to='/doctors'
         clickable
         variant='doctor'
         sx={{ mt: 3 }}

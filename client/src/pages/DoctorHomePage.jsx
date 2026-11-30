@@ -32,7 +32,7 @@ export default function DoctorHomePage() {
       flex: 1,
       valueGetter: (params) => `${params.row.last_name}, ${params.row.first_name}`,
       renderCell: (params) => (
-        <Link component={NavLink} to={`/doctor/${params.row.npi}`} underline='hover'>
+        <Link component={NavLink} to={`/doctors/${params.row.npi}`} underline='hover'>
           {params.value}
         </Link>
       ),
