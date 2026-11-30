@@ -214,11 +214,11 @@ export default function InfluencePage() {
       flex: 1,
       valueFormatter: ({ value }) => formatSpecialty(value),
     },
-    { field: 'state', headerName: 'State', width: 100 },
+    { field: 'state', headerName: 'State', width: 70 },
     {
       field: 'brand_name',
       headerName: 'Drug',
-      minWidth: 190,
+      minWidth: 180,
       flex: 1.2,
       renderCell: (params) => (
         <Link component={NavLink} to={`/drugs/${params.row.drug_id}`} underline='hover'>
@@ -226,12 +226,12 @@ export default function InfluencePage() {
         </Link>
       ),
     },
-    { field: 'payment_status', headerName: 'Payment status', width: 150 },
+    { field: 'payment_status', headerName: 'Payment status', width: 130 },
     {
       field: 'prescribing_doctors',
       headerName: 'Prescribers',
       type: 'number',
-      width: 125,
+      width: 100,
     },
     {
       field: 'avg_claims_per_prescriber',
@@ -244,14 +244,14 @@ export default function InfluencePage() {
       field: 'cost_per_claim',
       headerName: 'Cost / claim',
       type: 'number',
-      width: 145,
+      width: 120,
       valueFormatter: ({ value }) => formatMetric(value, 'cost_per_claim'),
     },
     {
       field: 'total_claims',
       headerName: 'Total claims',
       type: 'number',
-      width: 130,
+      width: 120,
       valueFormatter: ({ value }) => new Intl.NumberFormat('en-US').format(value),
     },
   ];
@@ -272,7 +272,7 @@ export default function InfluencePage() {
   const hasUnpaidData = unpaidComparison.prescribers > 0;
 
   return (
-    <Container maxWidth='xl'>
+    <Container>
       <Typography variant='h4' sx={{ my: 2 }}>
         Influence Finder
       </Typography>
