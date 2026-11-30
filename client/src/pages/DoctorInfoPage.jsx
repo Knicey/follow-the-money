@@ -6,7 +6,7 @@ import { NavLink, useParams } from 'react-router-dom';
 import config from '../config.json';
 
 import PaymentDrugCard from '../components/PaymentDrugCard';
-import { formatCurrency, formatNumber } from '../helpers/formatter';
+import { formatCurrency, formatNumber, formatSpecialty } from '../helpers/formatter';
 
 const API = `http://${config.server_host}:${config.server_port}`;
 
@@ -97,7 +97,7 @@ export default function DoctorInfoPage() {
       minWidth: 180,
       flex: 1,
       renderCell: (params) => (
-        <Link component={NavLink} to={`/drug/${params.row.drug_id}`} underline='hover'>
+        <Link component={NavLink} to={`/drugs/${params.row.drug_id}`} underline='hover'>
           {params.value}
         </Link>
       ),
@@ -134,7 +134,7 @@ export default function DoctorInfoPage() {
       minWidth: 180,
       flex: 1,
       renderCell: (params) => (
-        <Link component={NavLink} to={`/drug/${params.row.drug_id}`} underline='hover'>
+        <Link component={NavLink} to={`/drugs/${params.row.drug_id}`} underline='hover'>
           {params.value}
         </Link>
       ),
@@ -183,7 +183,7 @@ export default function DoctorInfoPage() {
         label='Doctor'
         size='small'
         component={NavLink}
-        to='/doctor'
+        to='/doctors'
         clickable
         variant='doctor'
         sx={{ mt: 3 }}
@@ -197,7 +197,7 @@ export default function DoctorInfoPage() {
 
       {doctor && (
         <Typography color='text.secondary'>
-          {doctor.specialty?.replace(/\|/g, ' | ') ?? <i>No specialty</i>}<br/>
+          {formatSpecialty(doctor.specialty)}<br/>
           {`${doctor?.city ?? '—'}, ${doctor.state}`}<br/>
           {`NPI: ${doctor.npi}`}
         </Typography>

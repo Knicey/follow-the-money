@@ -26,7 +26,7 @@ export default function CompanyInfoPage(props) {
 
   useEffect(() => {
 
-    fetch(`http://${config.server_host}:${config.server_port}/company/${company_id}`)
+    fetch(`http://${config.server_host}:${config.server_port}/companies/${company_id}`)
       .then(res => res.json())
       .then(resJson => setCompany(resJson))
       .catch(() => setErrorCompany('Could not load company info. Check that the backend is running.'))
@@ -56,7 +56,7 @@ export default function CompanyInfoPage(props) {
       flex: 0.8,
       valueGetter: (params) => `${params.row.last_name},  ${params.row.first_name}`,
       renderCell: (params) => (
-        <Link component={NavLink} to={`/doctor/${params.row.npi}`} underline="hover">
+        <Link component={NavLink} to={`/doctors/${params.row.npi}`} underline="hover">
           {params.value}
         </Link>
       )
@@ -90,7 +90,7 @@ export default function CompanyInfoPage(props) {
       minWidth: 150,
       flex: 1,
       renderCell: (params) => (
-        <Link component={NavLink} to={`/drug/${params.row.drug_id}`} underline="hover">
+        <Link component={NavLink} to={`/drugs/${params.row.drug_id}`} underline="hover">
           {params.value}
         </Link>
       )
@@ -120,7 +120,7 @@ export default function CompanyInfoPage(props) {
         label='Company'
         size='small'
         component={NavLink}
-        to='/company'
+        to='/companies'
         clickable
         variant='company'
         sx={{ mt: 3 }}
@@ -152,10 +152,7 @@ export default function CompanyInfoPage(props) {
         </Stack>
       )}
 
-      <Typography variant='h5' sx={{ mt: 4 }}>Payments Made To Doctors</Typography>
-      <Typography variant='body2' color='text.secondary' sx={{ mb: 1 }}>
-        Click on doctor to see all all payments received by that doctor.
-      </Typography>
+      <Typography variant='h5' sx={{ mt: 4, mb: 1 }}>Payments Made To Doctors</Typography>
       {errorPay && <Alert severity='error' sx={{ mb: 1 }}>{errorPay}</Alert>}
       <DataGrid
         rows={payments}

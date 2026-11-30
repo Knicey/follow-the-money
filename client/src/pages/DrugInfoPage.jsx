@@ -6,7 +6,7 @@ import { NavLink, useParams } from 'react-router-dom';
 import config from '../config.json';
 
 import PaymentDrugCard from '../components/PaymentDrugCard';
-import { formatCurrency, formatNumber } from '../helpers/formatter';
+import { formatCurrency, formatNumber, formatSpecialty } from '../helpers/formatter';
 
 const API = `http://${config.server_host}:${config.server_port}`;
 
@@ -66,7 +66,7 @@ export default function DrugInfoPage() {
       minWidth: 180,
       flex: 1,
       renderCell: (params) => (
-        <Link component={NavLink} to={`/company/${params.row.company_id}`} underline='hover'>
+        <Link component={NavLink} to={`/companies/${params.row.company_id}`} underline='hover'>
           {params.value}
         </Link>
       ),
@@ -78,7 +78,7 @@ export default function DrugInfoPage() {
       flex: 1,
       valueGetter: (params) => `${params.row.last_name}, ${params.row.first_name}`,
       renderCell: (params) => (
-        <Link component={NavLink} to={`/doctor/${params.row.npi}`} underline='hover'>
+        <Link component={NavLink} to={`/doctors/${params.row.npi}`} underline='hover'>
           {params.value}
         </Link>
       ),
@@ -110,7 +110,7 @@ export default function DrugInfoPage() {
       flex: 1,
       valueGetter: (params) => `${params.row.last_name}, ${params.row.first_name}`,
       renderCell: (params) => (
-        <Link component={NavLink} to={`/doctor/${params.row.npi}`} underline='hover'>
+        <Link component={NavLink} to={`/doctors/${params.row.npi}`} underline='hover'>
           {params.value}
         </Link>
       ),
@@ -120,7 +120,7 @@ export default function DrugInfoPage() {
       headerName: 'Specialty',
       minWidth: 180,
       flex: 1.2,
-      valueFormatter: ({ value }) => value?.replace(/\|/g, ' | ') ?? '—',
+      valueFormatter: ({ value }) => formatSpecialty(value),
     },
     { field: 'city', headerName: 'City', minWidth: 150 },
     { field: 'state', headerName: 'State', minWidth: 80 },
@@ -156,7 +156,7 @@ export default function DrugInfoPage() {
       flex: 1,
       valueGetter: (params) => `${params.row.last_name}, ${params.row.first_name}`,
       renderCell: (params) => (
-        <Link component={NavLink} to={`/doctor/${params.row.npi}`} underline='hover'>
+        <Link component={NavLink} to={`/doctors/${params.row.npi}`} underline='hover'>
           {params.value}
         </Link>
       ),
@@ -166,7 +166,7 @@ export default function DrugInfoPage() {
       headerName: 'Specialty',
       minWidth: 180,
       flex: 1.2,
-      valueFormatter: ({ value }) => value?.replace(/\|/g, ' | ') ?? '—',
+      valueFormatter: ({ value }) => formatSpecialty(value),
     },
     { field: 'city', headerName: 'City', minWidth: 150 },
     { field: 'state', headerName: 'State', minWidth: 80 },
@@ -214,7 +214,7 @@ export default function DrugInfoPage() {
         label='Drug'
         size='small'
         component={NavLink}
-        to='/drug'
+        to='/drugs'
         clickable
         variant='drug'
         sx={{ mt: 3 }}

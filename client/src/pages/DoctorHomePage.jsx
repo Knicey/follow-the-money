@@ -6,7 +6,7 @@ import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, ResponsiveContainer
 
 import config from '../config.json';
 
-import { formatCurrency } from '../helpers/formatter';
+import { formatCurrency, formatSpecialty } from '../helpers/formatter';
 
 export default function DoctorHomePage() {
   const muiTheme = useTheme();
@@ -32,7 +32,7 @@ export default function DoctorHomePage() {
       flex: 1,
       valueGetter: (params) => `${params.row.last_name}, ${params.row.first_name}`,
       renderCell: (params) => (
-        <Link component={NavLink} to={`/doctor/${params.row.npi}`} underline='hover'>
+        <Link component={NavLink} to={`/doctors/${params.row.npi}`} underline='hover'>
           {params.value}
         </Link>
       ),
@@ -42,7 +42,7 @@ export default function DoctorHomePage() {
       headerName: 'Specialty',
       minWidth: 180,
       flex: 1.2,
-      valueFormatter: ({ value }) => value?.replace(/\|/g, ' | ') ?? '—',
+      valueFormatter: ({ value }) => formatSpecialty(value),
     },
     { field: 'city', headerName: 'City', minWidth: 150 },
     { field: 'state', headerName: 'State', minWidth: 80 },
