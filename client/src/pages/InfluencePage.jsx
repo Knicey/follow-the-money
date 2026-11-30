@@ -212,7 +212,7 @@ export default function InfluencePage() {
       headerName: 'Specialty',
       minWidth: 180,
       flex: 1,
-      valueFormatter: ({ value }) => formatSpecialty(value),
+      valueGetter: ({ value }) => formatSpecialty(value),
     },
     { field: 'state', headerName: 'State', width: 70 },
     {

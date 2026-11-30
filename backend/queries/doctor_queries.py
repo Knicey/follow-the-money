@@ -62,7 +62,7 @@ SELECT d.drug_id, d.brand_name, d.generic_name,
        rx.total_drug_cost, rx.total_beneficiaries
 FROM rx
 JOIN drug d ON d.drug_id = rx.drug_id
-LEFT JOIN paid ON paid.drug_id = rx.drug_id
+JOIN paid ON paid.drug_id = rx.drug_id
 ORDER BY total_related_payments DESC, d.brand_name;
 """
 
