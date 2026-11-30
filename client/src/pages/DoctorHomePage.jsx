@@ -42,7 +42,7 @@ export default function DoctorHomePage() {
       headerName: 'Specialty',
       minWidth: 180,
       flex: 1.2,
-      valueFormatter: ({ value }) => formatSpecialty(value),
+      valueGetter: ({ value }) => formatSpecialty(value),
     },
     { field: 'city', headerName: 'City', minWidth: 150 },
     { field: 'state', headerName: 'State', minWidth: 80 },
