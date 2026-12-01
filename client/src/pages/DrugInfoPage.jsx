@@ -6,7 +6,7 @@ import { NavLink, useParams } from 'react-router-dom';
 import config from '../config.json';
 
 import PaymentDrugCard from '../components/PaymentDrugCard';
-import { formatCurrency, formatNumber, formatSpecialty } from '../helpers/formatter';
+import { formatCurrency, formatNumber, formatSpecialty, formatNameReverse } from '../helpers/formatter';
 
 const API = `http://${config.server_host}:${config.server_port}`;
 
@@ -76,7 +76,7 @@ export default function DrugInfoPage() {
       headerName: 'Doctor',
       minWidth: 180,
       flex: 1,
-      valueGetter: (params) => `${params.row.last_name}, ${params.row.first_name}`,
+      valueGetter: (params) => formatNameReverse(params.row.first_name, params.row.last_name),
       renderCell: (params) => (
         <Link component={NavLink} to={`/doctors/${params.row.npi}`} underline='hover'>
           {params.value}
@@ -108,7 +108,7 @@ export default function DrugInfoPage() {
       headerName: 'Doctor',
       minWidth: 180,
       flex: 1,
-      valueGetter: (params) => `${params.row.last_name}, ${params.row.first_name}`,
+      valueGetter: (params) => formatNameReverse(params.row.first_name, params.row.last_name),
       renderCell: (params) => (
         <Link component={NavLink} to={`/doctors/${params.row.npi}`} underline='hover'>
           {params.value}
@@ -154,7 +154,7 @@ export default function DrugInfoPage() {
       headerName: 'Doctor',
       minWidth: 180,
       flex: 1,
-      valueGetter: (params) => `${params.row.last_name}, ${params.row.first_name}`,
+      valueGetter: (params) => formatNameReverse(params.row.first_name, params.row.last_name),
       renderCell: (params) => (
         <Link component={NavLink} to={`/doctors/${params.row.npi}`} underline='hover'>
           {params.value}

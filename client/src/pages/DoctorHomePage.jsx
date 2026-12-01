@@ -6,7 +6,7 @@ import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, ResponsiveContainer
 
 import config from '../config.json';
 
-import { formatCurrency, formatSpecialty } from '../helpers/formatter';
+import { formatCurrency, formatSpecialty, formatNameReverse } from '../helpers/formatter';
 
 export default function DoctorHomePage() {
   const muiTheme = useTheme();
@@ -30,7 +30,7 @@ export default function DoctorHomePage() {
       headerName: 'Doctor',
       minWidth: 180,
       flex: 1,
-      valueGetter: (params) => `${params.row.last_name}, ${params.row.first_name}`,
+      valueGetter: (params) => formatNameReverse(params.row.first_name, params.row.last_name),
       renderCell: (params) => (
         <Link component={NavLink} to={`/doctors/${params.row.npi}`} underline='hover'>
           {params.value}

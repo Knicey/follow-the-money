@@ -20,3 +20,11 @@ export function formatReleaseDate(date) {
 export function formatSpecialty(specialty) {
   return specialty?.replace(/\|/g, ' | ') ?? 'Unknown specialty';
 }
+
+export function formatNameReverse(firstName, lastName) {
+  return firstName ? `${lastName}, ${firstName}` : lastName;
+}
+
+export function formatName(firstName, lastName) {
+  return firstName ? `${firstName} ${lastName}` : lastName;
+}

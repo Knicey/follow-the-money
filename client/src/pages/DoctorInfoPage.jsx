@@ -6,7 +6,7 @@ import { NavLink, useParams } from 'react-router-dom';
 import config from '../config.json';
 
 import PaymentDrugCard from '../components/PaymentDrugCard';
-import { formatCurrency, formatNumber, formatSpecialty } from '../helpers/formatter';
+import { formatCurrency, formatNumber, formatSpecialty, formatName } from '../helpers/formatter';
 
 const API = `http://${config.server_host}:${config.server_port}`;
 
@@ -192,7 +192,7 @@ export default function DoctorInfoPage() {
       {errorDoc && <Alert severity='error' sx={{ my: 2 }}>{errorDoc}</Alert>}
 
       <Typography variant='h4' sx={{ my: 1 }}>
-        {doctor ? `${doctor.first_name} ${doctor.last_name}` : (errorDoc ? 'Error' : 'Loading...')}
+        {doctor ? formatName(doctor.first_name, doctor.last_name) : (errorDoc ? 'Error' : 'Loading...')}
       </Typography>
 
       {doctor && (
