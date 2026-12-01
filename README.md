@@ -1,6 +1,11 @@
 # follow-the-money
 Drug and device companies pay doctors billions of dollars a year for meals, speaking fees, consulting, and travel. All of it is public, but what is the impact on what those doctors actually prescribe? Our app joins federal payment records with Medicare prescribing data so users can explore who gets paid, by whom, and whether payments line up with prescribing patterns.
 
+Folders
+- `backend`: The code for the API backend.
+- `client`: The code for the website application frontend.
+- `data_clean`: The code for pre-processing of data.
+
 ## Data Cleaning
 
 The cleaning notebook is [data_clean/pharma_drug_submission.ipynb](data_clean/pharma_drug_submission.ipynb). Raw data is not committed (`data_clean/data/` is git-ignored), so download the files and place them in `data_clean/data/` with the exact names below before running it.
