@@ -1,3 +1,4 @@
+/data_clean/data/
 .env
 !.env.example
 .venv/
@@ -5,4 +6,3 @@ __pycache__/
 .vscode/
 dist/
 build/
-data_clean/
