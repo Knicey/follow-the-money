@@ -4,7 +4,7 @@ from pydantic import BaseModel, Field
 class DoctorSummaryResponse(BaseModel):
     """Response model for doctor summary."""
     npi: int = Field(description="The doctor's National Provider Identifier (NPI).")
-    first_name: str = Field(description="The doctor's first name.")
+    first_name: str | None = Field(description="The doctor's first name.")
     last_name: str = Field(description="The doctor's last name.")
     specialty: str | None = Field(description="The doctor's medical specialty, if available.")
     city: str | None = Field(description="The doctor's city, if available.")
@@ -48,7 +48,7 @@ class DrugPaymentResponse(BaseModel):
     company_id: str = Field(description="Identifier of the company that made the payment.")
     company_name: str = Field(description="Name of the company that made the payment.")
     npi: int = Field(description="The receiving doctor's National Provider Identifier (NPI).")
-    first_name: str = Field(description="The receiving doctor's first name.")
+    first_name: str | None = Field(description="The receiving doctor's first name.")
     last_name: str = Field(description="The receiving doctor's last name.")
     amount: float = Field(description="Reported amount for the payment record.")
     number_of_payments: int | None = Field(description="The number of discrete payments being reported in the \"Total Amount of Payment\".")
@@ -59,7 +59,7 @@ class DrugPaymentResponse(BaseModel):
 class DrugPrescriberResponse(BaseModel):
     """Response model for a doctor who prescribed a drug."""
     npi: int = Field(description="The doctor's National Provider Identifier (NPI).")
-    first_name: str = Field(description="The doctor's first name.")
+    first_name: str | None = Field(description="The doctor's first name.")
     last_name: str = Field(description="The doctor's last name.")
     specialty: str | None = Field(description="The doctor's medical specialty, if available.")
     city: str | None = Field(description="The doctor's city, if available.")
@@ -73,7 +73,7 @@ class DrugPrescriberResponse(BaseModel):
 class DrugPaidPrescriberResponse(BaseModel):
     """Response model for a doctor who both received payments related to a drug and prescribed it."""
     npi: int = Field(description="The doctor's National Provider Identifier (NPI).")
-    first_name: str = Field(description="The doctor's first name.")
+    first_name: str | None = Field(description="The doctor's first name.")
     last_name: str = Field(description="The doctor's last name.")
     specialty: str | None = Field(description="The doctor's medical specialty, if available.")
     city: str | None = Field(description="The doctor's city, if available.")
@@ -95,10 +95,10 @@ class CompanyPaymentDoctorResponse(BaseModel):
     """Response model for company payment by doctor."""
     record_id: int = Field(description="Unique identifier of the payment record.")
     npi: int = Field(description="The doctor's National Provider Identifier (NPI).")
-    first_name: str = Field(description="The doctor's first name.")
+    first_name: str | None = Field(description="The doctor's first name.")
     last_name: str = Field(description="The doctor's last name.")
-    specialty: str = Field(description="The doctor's medical specialty.")
-    state: str = Field(description="The two-letter state code for the doctor's location.")
+    specialty: str | None = Field(description="The doctor's medical specialty.")
+    state: str | None = Field(description="The two-letter state code for the doctor's location.")
     amount: float = Field(description="Reported amount for the payment record.")
     number_of_payments: int = Field(description="Number of individual payments represented by this record.")
     nature_of_payments: str = Field(description="Category or stated purpose of the payment.")
@@ -133,7 +133,7 @@ class PrescriptionByDoctorResponse(BaseModel):
 class DoctorPaymentsAnalyticsResponse(BaseModel):
     """Response model for doctor payments analytics."""
     npi: int = Field(description="The doctor's National Provider Identifier (NPI).")
-    first_name: str = Field(description="The doctor's first name.")
+    first_name: str | None = Field(description="The doctor's first name.")
     last_name: str = Field(description="The doctor's last name.")
     specialty: str | None = Field(description="The doctor's medical specialty.")
     primary_type: str | None = Field(description="The doctor's primary provider type.")
@@ -175,10 +175,10 @@ class CompanyPaymentsAnalyticsResponse(BaseModel):
 class DoctorHighPaymentsAnalyticsResponse(BaseModel):
     """Response model for doctor high payments analytics."""
     npi: int = Field(description="The doctor's National Provider Identifier (NPI).")
-    first_name: str = Field(description="The doctor's first name.")
+    first_name: str | None = Field(description="The doctor's first name.")
     last_name: str = Field(description="The doctor's last name.")
-    specialty: str = Field(description="The doctor's medical specialty.")
-    state: str = Field(description="The two-letter state code for the doctor's location.")
+    specialty: str | None = Field(description="The doctor's medical specialty.")
+    state: str | None = Field(description="The two-letter state code for the doctor's location.")
     total_payments: float = Field(description="Total reported payment amount associated with the doctor.")
     doctors_with_payments: int = Field(description="Number of doctors with payments in this specialty benchmark.")
     specialty_median: float = Field(description="Median total payment amount for doctors in this specialty.")

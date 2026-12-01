@@ -6,12 +6,14 @@ import { NavLink, useParams } from 'react-router-dom';
 import config from '../config.json';
 
 import PaymentDrugCard from '../components/PaymentDrugCard';
-import { formatCurrency, formatNumber, formatSpecialty } from '../helpers/formatter';
+import { formatCurrency, formatNumber, formatSpecialty, formatNameReverse } from '../helpers/formatter';
 
 const API = `http://${config.server_host}:${config.server_port}`;
 
 export default function DrugInfoPage() {
   const { drug_id } = useParams();
+
+  const [notFound, setNotFound] = useState(false);
 
   const [drug, setDrug] = useState(null);
   const [errorDrug, setErrorDrug] = useState(null);
@@ -36,7 +38,15 @@ export default function DrugInfoPage() {
 
   useEffect(() => {
     fetch(`${API}/drugs/${drug_id}`)
-      .then(res => res.json())
+      .then(res => {
+        // 404 = not found, 422 = invalid
+        if (res.status === 404 || res.status === 422) {
+          setNotFound(true);
+          return null;
+        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
       .then(resJson => setDrug(resJson))
       .catch(() => setErrorDrug('Could not load drug info. Check that the backend is running.'));
 
@@ -76,7 +86,7 @@ export default function DrugInfoPage() {
       headerName: 'Doctor',
       minWidth: 180,
       flex: 1,
-      valueGetter: (params) => `${params.row.last_name}, ${params.row.first_name}`,
+      valueGetter: (params) => formatNameReverse(params.row.first_name, params.row.last_name),
       renderCell: (params) => (
         <Link component={NavLink} to={`/doctors/${params.row.npi}`} underline='hover'>
           {params.value}
@@ -108,7 +118,7 @@ export default function DrugInfoPage() {
       headerName: 'Doctor',
       minWidth: 180,
       flex: 1,
-      valueGetter: (params) => `${params.row.last_name}, ${params.row.first_name}`,
+      valueGetter: (params) => formatNameReverse(params.row.first_name, params.row.last_name),
       renderCell: (params) => (
         <Link component={NavLink} to={`/doctors/${params.row.npi}`} underline='hover'>
           {params.value}
@@ -154,7 +164,7 @@ export default function DrugInfoPage() {
       headerName: 'Doctor',
       minWidth: 180,
       flex: 1,
-      valueGetter: (params) => `${params.row.last_name}, ${params.row.first_name}`,
+      valueGetter: (params) => formatNameReverse(params.row.first_name, params.row.last_name),
       renderCell: (params) => (
         <Link component={NavLink} to={`/doctors/${params.row.npi}`} underline='hover'>
           {params.value}
@@ -203,7 +213,11 @@ export default function DrugInfoPage() {
   ];
 
 
-  return (
+  return notFound ? (
+    <Alert severity='warning' sx={{ mb: 2, py: 2, fontSize: '1rem' }}>
+      No drug found with ID "{drug_id}". <Link component={NavLink} to='/drugs'>Browse all drugs</Link>.
+    </Alert>
+  ) : (
     <Container>
       {selectedPayment && <PaymentDrugCard
         payment={selectedPayment}

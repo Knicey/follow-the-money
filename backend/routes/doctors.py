@@ -39,7 +39,7 @@ def list_doctors(
 
 
 @router.get(
-    "/doctors/{npi}/",
+    "/doctors/{npi}",
     tags=[TAG],
     response_model=DoctorSummaryResponse,
     summary="One doctor's summary information.",

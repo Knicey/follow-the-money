@@ -14,45 +14,6 @@ export default function CompanyHomePage() {
   const [error, setError] = useState(null);
   const [pageSize, setPageSize] = useState(25);
 
-  // TODO: replace this useEffect and columns with actual
-  // useEffect(() => {
-  //   fetch(`http://${config.server_host}:${config.server_port}/companies`)
-  //     .then(res => res.json())
-  //     .then(resJson => setCompanies(resJson))
-  //     .catch(() => setError('Could not load companies. Check that the backend is running.'))
-  //     .finally(() => setLoading(false));
-  // }, []);
-
-
-  // const columns = [
-  //   {
-  //     field: 'company_name',
-  //     headerName: 'Company Name',
-  //     minWidth: 200,
-  //     flex: 1,
-  //     renderCell: (params) => (
-  //       <Link component={NavLink} to={`/companies/${params.row.company_id}`} underline='hover'>
-  //         {params.value}
-  //       </Link>
-  //     ),
-  //   },
-  //   {
-  //     field: 'company_id',
-  //     headerName: 'Company ID',
-  //     minWidth: 180,
-  //     flex: 1.2,
-  //   },
-  //   {
-  //     field: 'total_payments',
-  //     headerName: 'Total Payments',
-  //     type: 'number',
-  //     minWidth: 180,
-  //     flex: 1,
-  //     valueFormatter: ({ value }) => formatCurrency(value),
-  //   },
-  // ];
-
-    // TODO: replace this useEffect and columns with actual
   useEffect(() => {
     fetch(`http://${config.server_host}:${config.server_port}/company-payments`)
       .then(res => res.json())

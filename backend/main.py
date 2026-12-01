@@ -63,8 +63,6 @@ app.include_router(pay_presc_router)
 app.include_router(analytics_router)
 
 
-#### TEMPORARY --- FOR DISPLAYING SWAGGER DOCS EASIER
-#### TODO:  Actually make a homepage
 @app.get("/", include_in_schema=False)
 def redirect_home_to_docs() -> RedirectResponse:
     return RedirectResponse(url="/docs")

@@ -31,6 +31,7 @@ import {
   formatCurrency,
   formatNumber,
   formatSpecialty,
+  formatNameReverse,
 } from '../helpers/formatter';
 
 const STATE_NAMES = {
@@ -48,7 +49,7 @@ const columns = [
     minWidth: 180,
     flex: 1,
     valueGetter: (params) =>
-      `${params.row.last_name}, ${params.row.first_name}`,
+      formatNameReverse(params.row.first_name, params.row.last_name),
     renderCell: (params) => (
       <Link
         component={NavLink}
