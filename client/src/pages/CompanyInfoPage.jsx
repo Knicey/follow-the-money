@@ -11,7 +11,8 @@ import { formatCurrency, formatNumber, formatNameReverse } from '../helpers/form
 export default function CompanyInfoPage(props) {
   const { company_id } = useParams();
 
-  // const [company, setCompany] = useState(null);
+  const [notFound, setNotFound] = useState(false);
+
   const [company, setCompany] = useState(null);
   const [payments, setPayments] = useState([]);
   const [drugPayments, setDrugPayments] = useState([]);
@@ -27,7 +28,15 @@ export default function CompanyInfoPage(props) {
   useEffect(() => {
 
     fetch(`http://${config.server_host}:${config.server_port}/companies/${company_id}`)
-      .then(res => res.json())
+      .then(res => {
+        // 404 = not found, 422 = invalid
+        if (res.status === 404 || res.status === 422) {
+          setNotFound(true);
+          return null;
+        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
       .then(resJson => setCompany(resJson))
       .catch(() => setErrorCompany('Could not load company info. Check that the backend is running.'))
       .finally(() => setLoadingCompany(false));
@@ -113,7 +122,11 @@ export default function CompanyInfoPage(props) {
     }
   ];
 
-  return (
+  return notFound ? (
+    <Alert severity='warning' sx={{ mb: 2, py: 2, fontSize: '1rem' }}>
+      No company found with ID "{company_id}". <Link component={NavLink} to='/companies'>Browse all companies</Link>.
+    </Alert>
+  ) : (
     <Container>
 
       <Chip

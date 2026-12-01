@@ -69,7 +69,7 @@ export default function DoctorHomePage() {
       const data = payload[0].payload;
       
       // Combine two columns for the name
-      const pointName = `${data.last_name}, ${data.first_name}`;
+      const pointName = formatNameReverse(data.last_name, data.first_name);
 
       return (
         <div style={{ backgroundColor: '#fff', border: '1px solid #ccc', padding: '10px' }}>

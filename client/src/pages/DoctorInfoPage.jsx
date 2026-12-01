@@ -13,6 +13,8 @@ const API = `http://${config.server_host}:${config.server_port}`;
 export default function DoctorInfoPage() {
   const { npi } = useParams();
 
+  const [notFound, setNotFound] = useState(false);
+
   const [doctor, setDoctor] = useState(null);
   const [errorDoc, setErrorDoc] = useState(null);
 
@@ -36,7 +38,15 @@ export default function DoctorInfoPage() {
 
   useEffect(() => {
     fetch(`${API}/doctors/${npi}`)
-      .then(res => res.json())
+      .then(res => {
+        // 404 = not found, 422 = invalid
+        if (res.status === 404 || res.status === 422) {
+          setNotFound(true);
+          return null;
+        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
       .then(resJson => setDoctor(resJson))
       .catch(() => setErrorDoc('Could not load doctor info. Check that the backend is running.'));
 
@@ -172,7 +182,11 @@ export default function DoctorInfoPage() {
     },
   ];
 
-  return (
+  return notFound ? (
+    <Alert severity='warning' sx={{ mb: 2, py: 2, fontSize: '1rem' }}>
+      No doctor found with NPI "{npi}". <Link component={NavLink} to='/doctors'>Browse all doctors</Link>.
+    </Alert>
+  ) : (
     <Container>
       {selectedPayment && <PaymentDrugCard
         payment={selectedPayment}
@@ -198,7 +212,7 @@ export default function DoctorInfoPage() {
       {doctor && (
         <Typography color='text.secondary'>
           {formatSpecialty(doctor.specialty)}<br/>
-          {`${doctor?.city ?? '—'}, ${doctor.state}`}<br/>
+          {doctor.state ? `${doctor?.city ?? '—'}, ${doctor.state}` : 'Unknown location'}<br/>
           {`NPI: ${doctor.npi}`}
         </Typography>
       )}
