@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Container, Typography, Alert, Link, useTheme, } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import { NavLink } from 'react-router-dom';
-import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip, } from 'recharts';
 
 import config from '../config.json';
 
@@ -67,24 +66,6 @@ export default function DrugHomePage() {
     },
   ];
 
-  const CustomTooltip = ({ active, payload, label }) => {
-    if (active && payload && payload[0]) {
-      const data = payload[0].payload;
-      
-      // Combine two columns for the name
-      const pointName = `${data.brand_name}`;
-
-      return (
-        <div style={{ backgroundColor: '#fff', border: '1px solid #ccc', padding: '10px' }}>
-          <b>{pointName}</b><br/>
-          {payload[0].name}: {formatCurrency(payload[0].value)}<br/>
-          {payload[1].name}: {formatCurrency(payload[1].value)}
-        </div>
-      );
-    }
-    return null;
-  };
-
   return (
     <Container>
       <Typography variant='h4' sx={{ my: 2 }}>
@@ -95,41 +76,6 @@ export default function DrugHomePage() {
       </Typography>
 
       {error && <Alert severity='error' sx={{ my: 2 }} >{error}</Alert>}
-
-      <Container sx={{ mt: 4 }} >
-        <ResponsiveContainer width="100%" height={300} >
-          <ScatterChart width="100%" height={400}>
-            <CartesianGrid />
-            <XAxis
-              type="number"
-              label="Prescription drug cost"
-              name="Prescription drug cost"
-              dataKey="total_drug_cost"
-              tickFormatter={formatCurrency}
-              height={80}
-            />
-            <YAxis
-              type="number"
-              label={{ 
-                value: 'Related payments',
-                // position: 'insideLeft',
-                dx: -50,
-                // dy: 20,
-                angle: -90
-              }}
-              name="Related payments"
-              dataKey="total_payments"
-              tickFormatter={formatCurrency}
-              width={150}
-            />
-            <Tooltip
-              // formatter={formatCurrency}
-              content={CustomTooltip}
-            />
-            <Scatter data={drugs} fill={muiTheme.palette.secondary.light} />
-          </ScatterChart>
-        </ResponsiveContainer>
-      </Container>
 
       <DataGrid
         rows={drugs}

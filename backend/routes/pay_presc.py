@@ -72,7 +72,10 @@ def get_drug(
 ) -> DrugSummaryResponse:
     """Return summary information associated with one drug."""
     try:
-        return fetch_drug(connection, drug_id)
+        drug = fetch_drug(connection, drug_id)
+        if drug is None:
+            raise HTTPException(status_code=404, detail="Drug not found.")
+        return drug
     except psycopg.Error as exc:
         logger.exception("Failed to query summary info for drug %s.", drug_id)
         raise HTTPException(
