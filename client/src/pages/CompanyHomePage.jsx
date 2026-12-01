@@ -1,5 +1,15 @@
-import { useEffect, useState } from 'react';
-import { Container, Typography, Alert, Link } from '@mui/material';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  Container,
+  Typography,
+  Alert,
+  Link,
+  Paper,
+  Grid,
+  Autocomplete,
+  TextField,
+  Button,
+} from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import { NavLink } from 'react-router-dom';
 
@@ -13,7 +23,24 @@ export default function CompanyHomePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [pageSize, setPageSize] = useState(25);
+  const [companyName, setCompanyName] = useState('');
 
+  const companyOptions = useMemo(() => {
+    return [...new Set(companies.map((company) => company.company_name).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b));
+  }, [companies]);
+
+  const filteredCompanies = useMemo(() => {
+    const query = companyName.trim().toLocaleLowerCase();
+    if (!query) return companies;
+
+    return companies.filter((company) =>
+      (company.company_name || '').toLocaleLowerCase().includes(query)
+    );
+  }, [companies, companyName]);
+
+
+    // TODO: replace this useEffect and columns with actual
   useEffect(() => {
     fetch(`http://${config.server_host}:${config.server_port}/company-payments`)
       .then(res => res.json())
@@ -77,8 +104,41 @@ export default function CompanyHomePage() {
 
       {error && <Alert severity='error' sx={{ my: 2 }} >{error}</Alert>}
 
+      <Paper variant='outlined' sx={{ p: 3, my: 3 }}>
+        <Grid container spacing={2} alignItems='center'>
+          <Grid item xs={12} md={10}>
+            <Autocomplete
+              options={companyOptions}
+              value={companyName}
+              inputValue={companyName}
+              onChange={(_, value) => setCompanyName(value || '')}
+              onInputChange={(_, value) => setCompanyName(value)}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  size='small'
+                  label='Company name'
+                  placeholder='Search by company name'
+                />
+              )}
+            />
+          </Grid>
+          <Grid item xs={12} md={2}>
+            <Button
+              fullWidth
+              variant='outlined'
+              sx={{ height: 40 }}
+              onClick={() => setCompanyName('')}
+              disabled={!companyName}
+            >
+              Reset filter
+            </Button>
+          </Grid>
+        </Grid>
+      </Paper>
+
       <DataGrid
-        rows={companies}
+        rows={filteredCompanies}
         columns={columns}
         pageSize={pageSize}
         onPageSizeChange={setPageSize}

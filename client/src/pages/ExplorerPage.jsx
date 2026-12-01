@@ -35,6 +35,7 @@ import {
 } from '../helpers/formatter';
 
 const STATE_NAMES = {
+  CT: 'Connecticut',
   ID: 'Idaho',
   NM: 'New Mexico',
   WV: 'West Virginia',
