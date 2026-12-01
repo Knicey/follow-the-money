@@ -21,8 +21,8 @@ CREATE TABLE doctor (
     first_name VARCHAR(100),
     specialty VARCHAR(150),
     primary_type VARCHAR(150),
-    city VARCHAR(100),
     state VARCHAR(50),
+    city VARCHAR(100),
     address_line1 VARCHAR(255),
     address_line2 VARCHAR(255)
 );

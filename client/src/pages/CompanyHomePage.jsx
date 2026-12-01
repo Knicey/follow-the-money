@@ -1,5 +1,15 @@
-import { useEffect, useState } from 'react';
-import { Container, Typography, Alert, Link } from '@mui/material';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  Container,
+  Typography,
+  Alert,
+  Link,
+  Paper,
+  Grid,
+  Autocomplete,
+  TextField,
+  Button,
+} from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import { NavLink } from 'react-router-dom';
 
@@ -13,44 +23,22 @@ export default function CompanyHomePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [pageSize, setPageSize] = useState(25);
+  const [companyName, setCompanyName] = useState('');
 
-  // TODO: replace this useEffect and columns with actual
-  // useEffect(() => {
-  //   fetch(`http://${config.server_host}:${config.server_port}/companies`)
-  //     .then(res => res.json())
-  //     .then(resJson => setCompanies(resJson))
-  //     .catch(() => setError('Could not load companies. Check that the backend is running.'))
-  //     .finally(() => setLoading(false));
-  // }, []);
+  const companyOptions = useMemo(() => {
+    return [...new Set(companies.map((company) => company.company_name).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b));
+  }, [companies]);
 
+  const filteredCompanies = useMemo(() => {
+    const query = companyName.trim().toLocaleLowerCase();
+    if (!query) return companies;
 
-  // const columns = [
-  //   {
-  //     field: 'company_name',
-  //     headerName: 'Company Name',
-  //     minWidth: 200,
-  //     flex: 1,
-  //     renderCell: (params) => (
-  //       <Link component={NavLink} to={`/companies/${params.row.company_id}`} underline='hover'>
-  //         {params.value}
-  //       </Link>
-  //     ),
-  //   },
-  //   {
-  //     field: 'company_id',
-  //     headerName: 'Company ID',
-  //     minWidth: 180,
-  //     flex: 1.2,
-  //   },
-  //   {
-  //     field: 'total_payments',
-  //     headerName: 'Total Payments',
-  //     type: 'number',
-  //     minWidth: 180,
-  //     flex: 1,
-  //     valueFormatter: ({ value }) => formatCurrency(value),
-  //   },
-  // ];
+    return companies.filter((company) =>
+      (company.company_name || '').toLocaleLowerCase().includes(query)
+    );
+  }, [companies, companyName]);
+
 
     // TODO: replace this useEffect and columns with actual
   useEffect(() => {
@@ -116,8 +104,41 @@ export default function CompanyHomePage() {
 
       {error && <Alert severity='error' sx={{ my: 2 }} >{error}</Alert>}
 
+      <Paper variant='outlined' sx={{ p: 3, my: 3 }}>
+        <Grid container spacing={2} alignItems='center'>
+          <Grid item xs={12} md={10}>
+            <Autocomplete
+              options={companyOptions}
+              value={companyName}
+              inputValue={companyName}
+              onChange={(_, value) => setCompanyName(value || '')}
+              onInputChange={(_, value) => setCompanyName(value)}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  size='small'
+                  label='Company name'
+                  placeholder='Search by company name'
+                />
+              )}
+            />
+          </Grid>
+          <Grid item xs={12} md={2}>
+            <Button
+              fullWidth
+              variant='outlined'
+              sx={{ height: 40 }}
+              onClick={() => setCompanyName('')}
+              disabled={!companyName}
+            >
+              Reset filter
+            </Button>
+          </Grid>
+        </Grid>
+      </Paper>
+
       <DataGrid
-        rows={companies}
+        rows={filteredCompanies}
         columns={columns}
         pageSize={pageSize}
         onPageSizeChange={setPageSize}
