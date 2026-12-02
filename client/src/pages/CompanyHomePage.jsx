@@ -18,6 +18,9 @@ import config from '../config.json';
 
 import { formatCurrency, formatNumber } from '../helpers/formatter';
 
+// limit to 50 suggestions so the dropdown stays fast
+const limitOptions = createFilterOptions({ limit: 50 });
+
 export default function CompanyHomePage() {
   const [companies, setCompanies] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -108,7 +111,9 @@ export default function CompanyHomePage() {
         <Grid container spacing={2} alignItems='center'>
           <Grid item xs={12} md={10}>
             <Autocomplete
+              freeSolo
               options={companyOptions}
+              filterOptions={limitOptions}
               value={companyName}
               inputValue={companyName}
               onChange={(_, value) => setCompanyName(value || '')}
