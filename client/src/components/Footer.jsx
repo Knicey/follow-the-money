@@ -13,7 +13,7 @@ export default function Footer() {
         </Typography>
         <Typography color='text.secondary' sx={{ mb: 1 }}>
           Payments come from <Link href='https://openpaymentsdata.cms.gov/' target='_blank' underline='hover'>CMS Open Payments</Link> general payments for 2024. Prescriptions come from <Link href='https://data.cms.gov/provider-summary-by-type-of-service/medicare-part-d-prescribers/medicare-part-d-prescribers-by-provider-and-drug' target='_blank' underline='hover'>Medicare Part D Prescribers by Provider and Drug
-          </Link> for 2024. Both datasets are restricted to the states Idaho, New Mexico, and West Virginia. Missing specialties are classified as unknown.
+          </Link> for 2024. Both datasets are restricted to the states Connecticut, Idaho, New Mexico, and West Virginia. Missing specialties are classified as unknown.
         </Typography>
         <Typography color='text.secondary'>
           Reported payments do not establish a causal relationship with prescribing behavior.
