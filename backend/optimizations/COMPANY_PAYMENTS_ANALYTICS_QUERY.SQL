@@ -75,6 +75,8 @@ ORDER BY cs.total_amount DESC NULLS LAST;
 -- It also creates uses a materialized view to further improve query performance
 -- since the data is updated infrequently
 
+DROP MATERIALIZED VIEW IF EXISTS mv_company_payments_analytics;
+
 CREATE MATERIALIZED VIEW mv_company_payments_analytics AS
 WITH CompanyDoctor AS (
     SELECT
@@ -157,6 +159,8 @@ LEFT JOIN PaymentCategories pc
     ON pc.company_id = c.company_id
 LEFT JOIN CompanyDrugs cd
     ON cd.company_id = c.company_id;
+
+GRANT SELECT ON public.mv_company_payments_analytics TO rds_guest;
 
 -- Optimized application query
 
