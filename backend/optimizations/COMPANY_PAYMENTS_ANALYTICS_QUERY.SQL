@@ -72,12 +72,13 @@ ORDER BY cs.total_amount DESC NULLS LAST;
 
 -- OPTIMIZED VERSION
 -- This optimized version uses CTEs and removes uses of DISTINCT to improve query performance
--- It also creates uses a materialized view to further improve query performance
--- since the data is updated infrequently
+-- It also creates uses an index to further improve query performance
 
-DROP MATERIALIZED VIEW IF EXISTS mv_company_payments_analytics;
+CREATE INDEX IF NOT EXISTS idx_payment_company_npi_cov
+    ON payment (company_id, npi) INCLUDE (amount, number_of_payments);
 
-CREATE MATERIALIZED VIEW mv_company_payments_analytics AS
+-- Optimized application query
+
 WITH CompanyDoctor AS (
     SELECT
         company_id,
@@ -158,15 +159,5 @@ LEFT JOIN CompanySummary cs
 LEFT JOIN PaymentCategories pc
     ON pc.company_id = c.company_id
 LEFT JOIN CompanyDrugs cd
-    ON cd.company_id = c.company_id;
-
-GRANT SELECT ON public.mv_company_payments_analytics TO rds_guest;
-
--- Optimized application query
-
-SELECT *
-FROM public.mv_company_payments_analytics
-ORDER BY total_amount DESC NULLS LAST;
-
--- Refresh after underlying data changes:
--- REFRESH MATERIALIZED VIEW public.mv_company_payments_analytics;
+    ON cd.company_id = c.company_id
+ORDER BY cs.total_amount DESC NULLS LAST;
