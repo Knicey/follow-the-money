@@ -1,5 +1,16 @@
-import { useEffect, useState } from 'react';
-import { Container, Typography, Alert, Link, useTheme } from '@mui/material';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  Container,
+  Typography,
+  Alert,
+  Link,
+  Paper,
+  Grid,
+  Autocomplete,
+  TextField,
+  Button,
+  createFilterOptions,
+} from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import { NavLink } from 'react-router-dom';
 
@@ -7,13 +18,30 @@ import config from '../config.json';
 
 import { formatCurrency, formatSpecialty, formatNameReverse } from '../helpers/formatter';
 
-export default function DoctorHomePage() {
-  const muiTheme = useTheme();
+// limit to 50 suggestions so the dropdown stays fast
+const limitOptions = createFilterOptions({ limit: 50 });
 
+export default function DoctorHomePage() {
   const [doctors, setDoctors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [pageSize, setPageSize] = useState(25);
+  const [search, setSearch] = useState('');
+
+  const doctorOptions = useMemo(() => {
+    return [...new Set(doctors.map((doctor) => formatNameReverse(doctor.first_name, doctor.last_name)).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b));
+  }, [doctors]);
+
+  const filteredDoctors = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase();
+    if (!query) return doctors;
+
+    return doctors.filter((doctor) =>
+      formatNameReverse(doctor.first_name, doctor.last_name).toLocaleLowerCase().includes(query)
+      || String(doctor.npi).startsWith(query)
+    );
+  }, [doctors, search]);
 
   useEffect(() => {
     fetch(`http://${config.server_host}:${config.server_port}/doctors`)
@@ -74,8 +102,43 @@ export default function DoctorHomePage() {
 
       {error && <Alert severity='error' sx={{ my: 2 }} >{error}</Alert>}
 
+      <Paper variant='outlined' sx={{ p: 3, my: 3 }}>
+        <Grid container spacing={2} alignItems='center'>
+          <Grid item xs={12} md={10}>
+            <Autocomplete
+              freeSolo
+              options={doctorOptions}
+              filterOptions={limitOptions}
+              value={search}
+              inputValue={search}
+              onChange={(_, value) => setSearch(value || '')}
+              onInputChange={(_, value) => setSearch(value)}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  size='small'
+                  label='Doctor name or NPI'
+                  placeholder='Search by doctor name or NPI'
+                />
+              )}
+            />
+          </Grid>
+          <Grid item xs={12} md={2}>
+            <Button
+              fullWidth
+              variant='outlined'
+              sx={{ height: 40 }}
+              onClick={() => setSearch('')}
+              disabled={!search}
+            >
+              Reset filter
+            </Button>
+          </Grid>
+        </Grid>
+      </Paper>
+
       <DataGrid
-        rows={doctors}
+        rows={filteredDoctors}
         columns={columns}
         pageSize={pageSize}
         onPageSizeChange={setPageSize}

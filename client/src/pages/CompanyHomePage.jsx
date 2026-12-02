@@ -9,14 +9,19 @@ import {
   Autocomplete,
   TextField,
   Button,
+  createFilterOptions,
 } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import { NavLink } from 'react-router-dom';
 
 
 import config from '../config.json';
+import CompanyDetailsCard from '../components/CompanyDetailsCard';
 
 import { formatCurrency, formatNumber } from '../helpers/formatter';
+
+// limit to 50 suggestions so the dropdown stays fast
+const limitOptions = createFilterOptions({ limit: 50 });
 
 export default function CompanyHomePage() {
   const [companies, setCompanies] = useState([]);
@@ -24,6 +29,8 @@ export default function CompanyHomePage() {
   const [error, setError] = useState(null);
   const [pageSize, setPageSize] = useState(25);
   const [companyName, setCompanyName] = useState('');
+  const [selectedCompany, setSelectedCompany] = useState(null);
+  const [detailType, setDetailType] = useState('');
 
   const companyOptions = useMemo(() => {
     return [...new Set(companies.map((company) => company.company_name).filter(Boolean))]
@@ -91,10 +98,37 @@ export default function CompanyHomePage() {
       flex: 1,
       valueFormatter: ({ value }) => formatCurrency(value),
     },
+    {
+      field: 'payment_types',
+      headerName: 'Payment types',
+      type: 'number',
+      minWidth: 130,
+      valueGetter: (params) => params.row.payment_breakdown?.length ?? 0,
+      renderCell: (params) => params.value === 0 ? '—' : (
+        <Link component='button' variant='body2' underline='hover' onClick={() => 
+        {setDetailType('payment'); setSelectedCompany(params.row);}}>
+          {params.value} {params.value === 1 ? 'type' : 'types'}
+        </Link>
+      ),
+    },
+    {
+      field: 'linked_drugs',
+      headerName: 'Linked drugs',
+      type: 'number',
+      minWidth: 130,
+      valueGetter: (params) => params.row.associated_drugs?.length ?? 0,
+      renderCell: (params) => params.value === 0 ? '—' : (
+        <Link component='button' variant='body2' underline='hover' onClick={() => 
+        {setDetailType('drug'); setSelectedCompany(params.row);}}>
+          {params.value} {params.value === 1 ? 'drug' : 'drugs'}
+        </Link>
+      ),
+    },
   ];
 
   return (
     <Container>
+      {selectedCompany && <CompanyDetailsCard company={selectedCompany} type={detailType} handleClose={() => {setDetailType(''); setSelectedCompany(null);}} />}
       <Typography variant='h4' sx={{ my: 2 }}>
         Companies
       </Typography>
@@ -108,7 +142,9 @@ export default function CompanyHomePage() {
         <Grid container spacing={2} alignItems='center'>
           <Grid item xs={12} md={10}>
             <Autocomplete
+              freeSolo
               options={companyOptions}
+              filterOptions={limitOptions}
               value={companyName}
               inputValue={companyName}
               onChange={(_, value) => setCompanyName(value || '')}
