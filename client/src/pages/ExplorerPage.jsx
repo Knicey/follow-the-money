@@ -12,6 +12,8 @@ import {
   MenuItem,
   Autocomplete,
   Button,
+  Checkbox,
+  FormControlLabel,
   useTheme,
 } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
@@ -114,6 +116,30 @@ export default function ExplorerPage() {
 
   const [state, setState] = useState('');
   const [specialty, setSpecialty] = useState(null);
+  const [outliersOnly, setOutliersOnly] = useState(false);
+  const [outliers, setOutliers] = useState(null);
+  const [outlierError, setOutlierError] = useState(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetch(
+      `http://${config.server_host}:${config.server_port}/doctor-high-payments`,
+      { signal: controller.signal }
+    )
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((data) => setOutliers(data))
+      .catch((err) => {
+        if (err.name !== 'AbortError') {
+          setOutlierError('Could not load high payment outliers.');
+        }
+      });
+
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -164,6 +190,18 @@ export default function ExplorerPage() {
       (row) => !specialty || getSpecialty(row) === specialty
     );
   }, [regionalRows, specialty]);
+
+  const outlierIds = useMemo(
+    () => new Set((outliers || []).map((row) => row.npi)),
+    [outliers]
+  );
+
+  const tableRows = useMemo(
+    () => outliersOnly
+      ? filteredRows.filter((row) => outlierIds.has(row.npi))
+      : filteredRows,
+    [filteredRows, outliersOnly, outlierIds]
+  );
 
   const summary = useMemo(() => {
     return filteredRows.reduce(
@@ -280,6 +318,7 @@ export default function ExplorerPage() {
               onClick={() => {
                 setState('');
                 setSpecialty(null);
+                setOutliersOnly(false);
               }}
             >
               Reset filters
@@ -370,13 +409,39 @@ export default function ExplorerPage() {
         Physician breakdown
       </Typography>
 
+      <FormControlLabel
+        control={
+          <Checkbox
+            checked={outliersOnly}
+            disabled={outliers === null}
+            onChange={(event) => setOutliersOnly(event.target.checked)}
+          />
+        }
+        label='Show high payment outliers only'
+      />
+
+      {outlierError && (
+        <Alert severity='warning' sx={{ my: 1 }}>
+          {outlierError}
+        </Alert>
+      )}
+
+      {outliersOnly && (
+        <Typography variant='body2' color='text.secondary' sx={{ mb: 1 }}>
+          Showing physicians above the 95th percentile of payments
+          in their specialty across the included states.
+          Summary metrics and charts retain the selected region and specialty.
+          High payments alone do not indicate misconduct.
+        </Typography>
+      )}
+
       <Typography color='text.secondary' sx={{ my: 1 }}>
-        Showing {formatNumber(filteredRows.length)} physicians.
+        Showing {formatNumber(tableRows.length)} physicians.
         Select a physician to view their details.
       </Typography>
 
       <DataGrid
-        rows={filteredRows}
+        rows={tableRows}
         columns={columns}
         pageSize={pageSize}
         onPageSizeChange={setPageSize}
