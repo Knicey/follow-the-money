@@ -10,82 +10,9 @@ ORDER BY total_payments DESC;
 """
 
 COMPANY_PAYMENTS_ANALYTICS_QUERY = """
-WITH CompanySummary AS (
-    SELECT
-        c.company_id,
-        c.company_name,
-        SUM(p.amount) AS total_amount,
-        COUNT(DISTINCT p.npi) AS doctors_paid,
-        COUNT(p.record_id) AS payment_records,
-        SUM(p.number_of_payments) AS individual_payments
-    FROM company c
-    LEFT JOIN payment p
-        ON p.company_id = c.company_id
-    GROUP BY c.company_id, c.company_name
-),
-PaymentCategories AS (
-    SELECT
-        company_id,
-        nature_of_payments,
-        SUM(amount) AS category_amount
-    FROM payment
-    GROUP BY company_id, nature_of_payments
-),
-CompanyDrugs AS (
-    SELECT DISTINCT
-        p.company_id,
-        d.drug_id,
-        d.brand_name,
-        d.generic_name
-    FROM payment p
-    JOIN paymentbydrug pbd
-        ON pbd.record_id = p.record_id
-    JOIN drug d
-        ON d.drug_id = pbd.drug_id
-)
-SELECT
-    cs.company_id,
-    cs.company_name,
-    cs.total_amount,
-    cs.doctors_paid,
-    cs.payment_records,
-    cs.individual_payments,
-    COALESCE(
-        jsonb_agg(
-            DISTINCT jsonb_build_object(
-                'category', pc.nature_of_payments,
-                'amount', pc.category_amount
-            )
-        ) FILTER (
-            WHERE pc.nature_of_payments IS NOT NULL
-        ),
-        '[]'::jsonb
-    ) AS payment_breakdown,
-    COALESCE(
-        jsonb_agg(
-            DISTINCT jsonb_build_object(
-                'drug_id', cd.drug_id,
-                'brand_name', cd.brand_name,
-                'generic_name', cd.generic_name
-            )
-        ) FILTER (
-            WHERE cd.drug_id IS NOT NULL
-        ),
-        '[]'::jsonb
-    ) AS associated_drugs
-FROM CompanySummary cs
-LEFT JOIN PaymentCategories pc
-    ON pc.company_id = cs.company_id
-LEFT JOIN CompanyDrugs cd
-    ON cd.company_id = cs.company_id
-GROUP BY
-    cs.company_id,
-    cs.company_name,
-    cs.total_amount,
-    cs.doctors_paid,
-    cs.payment_records,
-    cs.individual_payments
-ORDER BY cs.total_amount DESC NULLS LAST;
+SELECT *
+FROM public.mv_company_payments_analytics
+ORDER BY total_amount DESC NULLS LAST;
 """
 
 
