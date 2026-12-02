@@ -4,185 +4,101 @@ from psycopg import Connection
 
 
 DOCTOR_PAYMENTS_ANALYTICS_QUERY = """
-WITH DoctorPayments AS (
-    SELECT
-        p.npi,
-        SUM(p.amount) AS total_payments,
-        SUM(p.number_of_payments) AS payment_count,
-        COUNT(DISTINCT p.company_id) AS company_count
-    FROM payment p
-    GROUP BY p.npi
-),
-DoctorPrescriptions AS (
-    SELECT
-        pr.npi,
-        SUM(pr.total_claims) AS total_claims,
-        SUM(pr.total_drug_cost) AS total_drug_cost,
-        SUM(pr.total_beneficiaries) AS total_beneficiaries,
-        COUNT(DISTINCT pr.drug_id) AS drug_count
-    FROM prescription pr
-    GROUP BY pr.npi
-)
-SELECT
-    d.npi,
-    d.first_name,
-    d.last_name,
-    d.specialty,
-    d.primary_type,
-    d.city,
-    d.state,
-    COALESCE(dp.total_payments, 0) AS total_payments,
-    COALESCE(dp.payment_count, 0) AS payment_count,
-    COALESCE(dp.company_count, 0) AS company_count,
-    COALESCE(dr.total_claims, 0) AS total_claims,
-    COALESCE(dr.total_drug_cost, 0) AS total_drug_cost,
-    COALESCE(dr.total_beneficiaries, 0) AS total_beneficiaries,
-    COALESCE(dr.drug_count, 0) AS drug_count
-FROM doctor d
-LEFT JOIN DoctorPayments dp ON dp.npi = d.npi
-LEFT JOIN DoctorPrescriptions dr ON dr.npi = d.npi
+SELECT *
+FROM public.mv_doctor_payments_analytics
 ORDER BY total_payments DESC;
-
 """
 
 COMPANY_PAYMENTS_ANALYTICS_QUERY = """
-WITH CompanySummary AS (
+WITH CompanyDoctor AS (
     SELECT
-        c.company_id,
-        c.company_name,
-        SUM(p.amount) AS total_amount,
-        COUNT(DISTINCT p.npi) AS doctors_paid,
-        COUNT(p.record_id) AS payment_records,
-        SUM(p.number_of_payments) AS individual_payments
-    FROM company c
-    LEFT JOIN payment p
-        ON p.company_id = c.company_id
-    GROUP BY c.company_id, c.company_name
+        company_id,
+        npi,
+        SUM(amount) AS amount,
+        COUNT(*) AS payment_records,
+        SUM(number_of_payments) AS individual_payments
+    FROM payment
+    GROUP BY company_id, npi
 ),
-PaymentCategories AS (
+CompanySummary AS (
+    SELECT
+        company_id,
+        SUM(amount) AS total_amount,
+        COUNT(*) AS doctors_paid,
+        SUM(payment_records) AS payment_records,
+        SUM(individual_payments) AS individual_payments
+    FROM CompanyDoctor
+    GROUP BY company_id
+),
+CategoryTotals AS (
     SELECT
         company_id,
         nature_of_payments,
         SUM(amount) AS category_amount
     FROM payment
+    WHERE nature_of_payments IS NOT NULL
     GROUP BY company_id, nature_of_payments
 ),
-CompanyDrugs AS (
-    SELECT DISTINCT
+PaymentCategories AS (
+    SELECT
+        company_id,
+        jsonb_agg(
+            jsonb_build_object(
+                'category', nature_of_payments,
+                'amount', category_amount
+            )
+        ) AS payment_breakdown
+    FROM CategoryTotals
+    GROUP BY company_id
+),
+CompanyDrugPairs AS (
+    SELECT
         p.company_id,
-        d.drug_id,
-        d.brand_name,
-        d.generic_name
+        pbd.drug_id
     FROM payment p
     JOIN paymentbydrug pbd
         ON pbd.record_id = p.record_id
+    GROUP BY p.company_id, pbd.drug_id
+),
+CompanyDrugs AS (
+    SELECT
+        cdp.company_id,
+        jsonb_agg(
+            jsonb_build_object(
+                'drug_id', d.drug_id,
+                'brand_name', d.brand_name,
+                'generic_name', d.generic_name
+            )
+        ) AS associated_drugs
+    FROM CompanyDrugPairs cdp
     JOIN drug d
-        ON d.drug_id = pbd.drug_id
+        ON d.drug_id = cdp.drug_id
+    GROUP BY cdp.company_id
 )
 SELECT
-    cs.company_id,
-    cs.company_name,
+    c.company_id,
+    c.company_name,
     cs.total_amount,
-    cs.doctors_paid,
-    cs.payment_records,
+    COALESCE(cs.doctors_paid, 0) AS doctors_paid,
+    COALESCE(cs.payment_records, 0) AS payment_records,
     cs.individual_payments,
-    COALESCE(
-        jsonb_agg(
-            DISTINCT jsonb_build_object(
-                'category', pc.nature_of_payments,
-                'amount', pc.category_amount
-            )
-        ) FILTER (
-            WHERE pc.nature_of_payments IS NOT NULL
-        ),
-        '[]'::jsonb
-    ) AS payment_breakdown,
-    COALESCE(
-        jsonb_agg(
-            DISTINCT jsonb_build_object(
-                'drug_id', cd.drug_id,
-                'brand_name', cd.brand_name,
-                'generic_name', cd.generic_name
-            )
-        ) FILTER (
-            WHERE cd.drug_id IS NOT NULL
-        ),
-        '[]'::jsonb
-    ) AS associated_drugs
-FROM CompanySummary cs
+    COALESCE(pc.payment_breakdown, '[]'::jsonb) AS payment_breakdown,
+    COALESCE(cd.associated_drugs, '[]'::jsonb) AS associated_drugs
+FROM company c
+LEFT JOIN CompanySummary cs
+    ON cs.company_id = c.company_id
 LEFT JOIN PaymentCategories pc
-    ON pc.company_id = cs.company_id
+    ON pc.company_id = c.company_id
 LEFT JOIN CompanyDrugs cd
-    ON cd.company_id = cs.company_id
-GROUP BY
-    cs.company_id,
-    cs.company_name,
-    cs.total_amount,
-    cs.doctors_paid,
-    cs.payment_records,
-    cs.individual_payments
+    ON cd.company_id = c.company_id
 ORDER BY cs.total_amount DESC NULLS LAST;
 """
 
 
 DOCTOR_HIGH_PAYMENTS_ANALYTICS_QUERY = """
-WITH DoctorTotals AS (
-    SELECT
-        d.npi,
-        d.first_name,
-        d.last_name,
-        d.specialty,
-        d.state,
-        SUM(p.amount) AS total_payments
-    FROM doctor d
-    JOIN payment p ON p.npi = d.npi
-    GROUP BY
-        d.npi,
-        d.first_name,
-        d.last_name,
-        d.specialty,
-        d.state
-),
-SpecialtyBenchmarks AS (
-    SELECT
-        specialty,
-        COUNT(*) AS doctors_with_payments,
-        percentile_cont(0.50)
-            WITHIN GROUP (ORDER BY total_payments)
-            AS median_payment,
-        percentile_cont(0.95)
-            WITHIN GROUP (ORDER BY total_payments)
-            AS p95_payment,
-        AVG(total_payments) AS avg_payment
-    FROM DoctorTotals
-    WHERE specialty IS NOT NULL
-    GROUP BY specialty
-    HAVING COUNT(*) >= 10
-)
-SELECT
-    dt.npi,
-    dt.first_name,
-    dt.last_name,
-    dt.specialty,
-    dt.state,
-    dt.total_payments,
-    sb.doctors_with_payments,
-    ROUND(sb.median_payment::numeric, 2)
-        AS specialty_median,
-    ROUND(sb.avg_payment::numeric, 2)
-        AS specialty_average,
-    ROUND(sb.p95_payment::numeric, 2)
-        AS specialty_95th_percentile,
-    ROUND(
-        (dt.total_payments / NULLIF(sb.median_payment, 0))::numeric,
-        2
-    ) AS multiple_of_median
-FROM DoctorTotals dt
-JOIN SpecialtyBenchmarks sb
-    ON sb.specialty = dt.specialty
-WHERE dt.total_payments > sb.p95_payment
-ORDER BY dt.total_payments DESC;
-
+SELECT *
+FROM public.mv_doctor_high_payments_analytics
+ORDER BY total_payments DESC;
 """
 
 
