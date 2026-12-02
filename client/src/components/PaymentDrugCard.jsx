@@ -58,7 +58,7 @@ export default function PaymentDrugCard({ payment, handleClose }) {
           ) : paymentDrugs.length === 0 ? (
             <Typography variant='body2' color='text.secondary'>None listed.</Typography>
           ) : (
-            <Stack direction='row' spacing={1} sx={{ flexWrap: 'wrap' }}>
+            <Stack direction='row' spacing={1} rowGap={0.5} sx={{ flexWrap: 'wrap' }}>
               {paymentDrugs.map(drug => (
                 <Chip
                   key={drug.drug_id}
