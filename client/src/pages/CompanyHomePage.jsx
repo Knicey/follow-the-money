@@ -47,7 +47,6 @@ export default function CompanyHomePage() {
   }, [companies, companyName]);
 
 
-    // TODO: replace this useEffect and columns with actual
   useEffect(() => {
     fetch(`http://${config.server_host}:${config.server_port}/company-payments`)
       .then(res => res.json())
